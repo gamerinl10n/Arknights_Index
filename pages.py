@@ -203,6 +203,12 @@ PAGES = {
 
 
 PAGES["changelog"]["sections"].insert(0, {
+    "title": "자동완성과 검색 기록 복귀",
+    "paragraphs": ["한글·일본어·중국어를 입력기로 조합할 때 인물 자동완성이 입력을 끊지 않도록 수정했습니다. 검색 기록의 뒤로·앞으로 가기와 화면 전환이 중단됐을 때의 복귀도 개선했습니다."],
+})
+
+
+PAGES["changelog"]["sections"].insert(0, {
     "title": "제삼자 언급 후보 검색 · Third-party mention candidates",
     "paragraphs": [
         "기존 인물 검색에서 제삼자 언급 후보를 좁히고 주변 대화 인물을 선택할 수 있습니다. 같은 분기의 가까운 발화를 기준으로 찾으며 실제 청자나 지칭을 확정하지 않습니다. 검색 조건은 공유 주소와 기록 복귀에 보존됩니다.",
