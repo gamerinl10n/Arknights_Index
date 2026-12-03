@@ -327,6 +327,35 @@ for lang, text in {
     COPY[lang]["changelog"].insert(0, ("1.2.0 · 2026-10-23", text))
 
 
+for lang, entries in {
+    "en": [
+        ("Character reference research", "Search by target character to research forms of address and reference. The results distinguish source-checked occurrences from automatic candidates and show the expression, evidence, context and source."),
+        ("Restored indexed choices", "Restored legacy numbered choice text in search and context, preserving its original branch, source and unknown speaker."),
+        ("Update notice and validation fixes", "Fixed an oversized update notice. Character validation now points to the relevant field, and a dialogue query is optional."),
+        ("Choice labels and search recovery", "Choices are marked in results, context and source details. If a surrounding-speaker search returns no results, remove just that condition and search again."),
+        ("Third-party mention candidates", "Filter third-party mention candidates in character search and optionally require a nearby turn from another speaker in the same branch."),
+        ("Autocomplete and search history", "Character autocomplete now preserves text composition in input methods. Back and forward navigation and recovery from interrupted transitions have also been improved."),
+    ],
+    "ja": [
+        ("人物の呼称・指示表現の調査", "対象人物だけを指定して、呼称や指示表現を調査できます。原文で確認した用例と自動推定の候補を区別し、該当表現・根拠・文脈・出典を表示します。"),
+        ("旧形式の選択肢の復元", "番号付きの旧形式で記録された選択肢の本文が、検索結果と文脈に再び表示されます。元の分岐・出典と、話者未確認の状態を保持します。"),
+        ("更新通知と入力エラー", "更新通知が大きく広がる問題を修正しました。人物の入力エラーは該当欄に表示され、台詞の入力が任意であることも明示しました。"),
+        ("選択肢の表示と検索条件の緩和", "選択肢は検索結果・文脈・出典で区別されます。周辺の発言者を指定して結果がない場合は、その条件だけ外して再検索できます。"),
+        ("第三者への言及候補", "人物検索で第三者への言及候補を絞り込めます。周辺の発言者を指定して、同じ分岐内の近くの発言を根拠として確認できます。"),
+        ("自動補完と検索履歴", "IMEの変換中に人物名の自動補完が入力を中断する問題を修正しました。検索履歴の戻る・進む操作や、画面遷移が中断された際の復帰も改善しました。"),
+    ],
+    "zh": [
+        ("调查角色称呼与指称", "只需指定目标角色，即可调查称呼和指称表达。页面会区分核对过原文的用例与自动推测的候选，并显示表达、依据、上下文和出处。"),
+        ("恢复旧格式选项", "恢复旧编号格式选项的正文，使其可在搜索结果和上下文中显示，并保留原始分支、出处和说话角色未确认的状态。"),
+        ("更新提示与输入错误", "修复更新提示过度展开的问题。角色输入错误显示在对应字段，台词关键词明确为选填。"),
+        ("选项标识与放宽搜索条件", "搜索结果、上下文和出处会区分选项。如果指定附近发言角色后没有结果，可仅移除此条件重新搜索。"),
+        ("向第三者提及的候选用例", "角色搜索可筛选向第三者提及的候选用例。可指定附近发言角色，并查看同一分支内的邻近发言依据。"),
+        ("自动补全与搜索历史", "修复角色自动补全打断输入法组字的问题，并改善搜索历史的前进、后退和页面切换中断后的恢复。"),
+    ],
+}.items():
+    COPY[lang]["changelog"][0:0] = entries
+
+
 for lang, text in {
     "ko": "대사 검색어는 민트색으로, 찾을 인물의 실제 이름·등록 표기는 옅은 금색 밑줄로 표시합니다. 다른 언어와 문맥에도 해당 언어의 이름을 표시하며, 이름 일치가 직접 호칭이나 대화 상대를 뜻하지는 않습니다.",
     "en": "Searched phrases use mint highlights; literal names of the character mentioned use pale gold and an underline, including localized variants and context. A name match does not confirm an addressee or direct address.",
