@@ -47,11 +47,15 @@ def build_voice_catalog(root: Path, revision: str, output: Path) -> dict:
 
         seen = set()
         missing_text = 0
+        auxiliary = 0
         for source_key, row in records.items():
             location = f"{path}: charWords[{source_key!r}]"
             if not isinstance(row, dict):
                 raise ValueError(f"Invalid voice record in {location}")
             char_id = row.get("charId")
+            if isinstance(char_id, str) and re.fullmatch(r"ac_[a-z0-9_]+", char_id):
+                auxiliary += 1
+                continue
             line_id = row.get("charWordId")
             voice_id = row.get("voiceId")
             index = row.get("voiceIndex")
@@ -70,7 +74,9 @@ def build_voice_catalog(root: Path, revision: str, output: Path) -> dict:
             seen.add(line_id)
             identity = (char_id, voice_id)
             if identities.setdefault(line_id, identity) != identity:
-                raise ValueError(f"Conflicting voice identity {line_id!r} in {location}")
+                raise ValueError(
+                    f"Conflicting voice identity {line_id!r} in {location}"
+                )
 
             voice_text = row.get("voiceText")
             if voice_text is not None and not isinstance(voice_text, str):
@@ -91,11 +97,13 @@ def build_voice_catalog(root: Path, revision: str, output: Path) -> dict:
                 "source_key": source_key,
                 "asset_key": row.get("voiceAsset"),
             }
-        if missing_text == len(records):
+        usable = len(records) - missing_text - auxiliary
+        if not usable:
             raise ValueError(f"No usable voice text in {path}")
         counts[language] = {
-            "entries": len(records) - missing_text,
+            "entries": usable,
             "missing_text": missing_text,
+            "auxiliary_entries": auxiliary,
         }
 
     output.mkdir(parents=True, exist_ok=True)

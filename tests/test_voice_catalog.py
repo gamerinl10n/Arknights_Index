@@ -134,6 +134,20 @@ class VoiceCatalogTest(unittest.TestCase):
         self.assertNotIn("en_US", shared["variants"])
         self.assertEqual(counts["languages"]["en_US"]["missing_text"], 1)
 
+    def test_reports_auxiliary_records_without_creating_operator_files(self):
+        self.set_up_tables()
+        self.write_table(
+            "zh_CN",
+            {
+                "operator": self.row("中文"),
+                "event": self.row("活动", line_id="event_only", char_id="ac_example"),
+            },
+        )
+        counts = build_voice_catalog(self.root, REVISION, self.output)
+        self.assertEqual(counts["languages"]["zh_CN"]["auxiliary_entries"], 1)
+        self.assertEqual(counts["languages"]["zh_CN"]["entries"], 1)
+        self.assertFalse((self.output / "ac_example.json").exists())
+
     def test_rejects_unsafe_output_names_before_writing(self):
         self.set_up_tables()
         self.write_table(
