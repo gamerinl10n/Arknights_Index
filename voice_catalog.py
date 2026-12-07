@@ -1,0 +1,126 @@
+"""Build operator voice text separately from the story search index."""
+
+import json
+import re
+import subprocess
+from pathlib import Path
+
+from languages import LANGUAGES
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
+def build_voice_catalog(root: Path, revision: str, output: Path) -> dict:
+    """Write a JSON file for each operator from a checked-out source revision.
+
+    The caller supplies a fresh or empty build directory. Asset keys are source
+    metadata and do not establish audio availability or recording language.
+    """
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Voice catalog requires a full pinned source SHA")
+    if output.exists() and (not output.is_dir() or any(output.iterdir())):
+        raise ValueError("Voice catalog output must be an empty directory")
+
+    characters = {}
+    identities = {}
+    counts = {}
+    for language, region in LANGUAGES.items():
+        path = f"{region}/gamedata/excel/charword_table.json"
+        try:
+            raw = subprocess.check_output(
+                ["git", "-C", str(root), "show", f"{revision}:{path}"],
+                encoding="utf-8-sig",
+            )
+            table = json.loads(raw, object_pairs_hook=unique_object)
+        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+            raise ValueError(f"Cannot read voice table {path}: {exc}") from exc
+        records = table.get("charWords") if isinstance(table, dict) else None
+        if not isinstance(records, dict) or not records:
+            raise ValueError(f"Missing or empty charWords in {path}")
+
+        seen = set()
+        missing_text = 0
+        for source_key, row in records.items():
+            location = f"{path}: charWords[{source_key!r}]"
+            if not isinstance(row, dict):
+                raise ValueError(f"Invalid voice record in {location}")
+            char_id = row.get("charId")
+            line_id = row.get("charWordId")
+            voice_id = row.get("voiceId")
+            index = row.get("voiceIndex")
+            if (
+                not isinstance(char_id, str)
+                or not re.fullmatch(r"char_[a-z0-9_]{1,123}", char_id)
+                or not isinstance(line_id, str)
+                or not line_id.strip()
+                or not isinstance(voice_id, str)
+                or not voice_id.strip()
+                or type(index) is not int
+            ):
+                raise ValueError(f"Invalid voice identity in {location}")
+            if line_id in seen:
+                raise ValueError(f"Duplicate charWordId {line_id!r} in {location}")
+            seen.add(line_id)
+            identity = (char_id, voice_id)
+            if identities.setdefault(line_id, identity) != identity:
+                raise ValueError(f"Conflicting voice identity {line_id!r} in {location}")
+
+            voice_text = row.get("voiceText")
+            if voice_text is None or (
+                isinstance(voice_text, str) and not voice_text.strip()
+            ):
+                missing_text += 1
+                continue
+            if not isinstance(voice_text, str):
+                raise ValueError(f"Invalid voice text in {location}")
+            variants = characters.setdefault(char_id, {}).setdefault(line_id, {})
+            variants[language] = {
+                "title": row.get("voiceTitle"),
+                "text": voice_text,
+                "voice_id": voice_id,
+                "index": index,
+                "unlock_type": row.get("unlockType"),
+                "unlock_params": row.get("unlockParam"),
+                "lock_description": row.get("lockDescription"),
+                "source_key": source_key,
+                "asset_key": row.get("voiceAsset"),
+            }
+        if missing_text == len(records):
+            raise ValueError(f"No usable voice text in {path}")
+        counts[language] = {
+            "entries": len(records) - missing_text,
+            "missing_text": missing_text,
+        }
+
+    output.mkdir(parents=True, exist_ok=True)
+    for char_id, entries in sorted(characters.items()):
+        items = [
+            {"id": line_id, "variants": variants}
+            for line_id, variants in entries.items()
+        ]
+        items.sort(
+            key=lambda item: (
+                min(variant["index"] for variant in item["variants"].values()),
+                item["id"],
+            )
+        )
+        payload = {"revision": revision, "items": items}
+        (output / f"{char_id}.json").write_text(
+            json.dumps(
+                payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    return {
+        "characters": len(characters),
+        "items": sum(len(entries) for entries in characters.values()),
+        "languages": counts,
+    }
