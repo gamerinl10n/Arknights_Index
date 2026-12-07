@@ -13,8 +13,8 @@
       {% if recordings %}
       <dl>
         {% for recording in recordings %}
-        <div>
-          <dt>{{ recording_labels.get(recording.language, recording.language) }}
+        <div data-recording-language="{{ recording.language }}" data-recording-set="{{ recording.word_key }}">
+          <dt><span>{{ recording_labels.get(recording.language, recording.language) }}</span>
             {% if recording.word_key and recording.word_key != character %}<code>{{ recording.word_key }}</code>{% endif %}
           </dt>
           <dd>{{ recording.names|join(', ') if recording.names else t('character_cast_unavailable') }}</dd>

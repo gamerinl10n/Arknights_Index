@@ -10,8 +10,10 @@ test('opens a character voice reference from an existing search', async ({page})
   await expect(page.getByRole('heading', {name: '텍사스 · 인물 자료'})).toBeVisible();
   const credits = page.locator('#recording-credits');
   await credits.getByText('녹음 언어와 성우', {exact: true}).click();
-  await expect(credits.locator('dt').filter({hasText: /^일본어$/})).toBeVisible();
-  await expect(credits.getByText('Ilaria Silvestri', {exact: true})).toBeVisible();
+  const japanese = credits.locator('[data-recording-language="JP"] dt span').first();
+  await expect(japanese).toHaveText('일본어');
+  const italian = credits.locator('[data-recording-language="ITA"][data-recording-set="char_102_texas_ITA"]');
+  await expect(italian.locator('dd')).toHaveText('Ilaria Silvestri');
   const profile = page.locator('#character-profile');
   await profile.getByText('인물 프로필', {exact: true}).click();
   const section = profile.locator('.character-profile-section').first();
