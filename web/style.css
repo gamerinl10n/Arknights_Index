@@ -263,3 +263,13 @@ html[data-theme=dark] mark.name-highlight.query-highlight{background:#315b50}
 .voice-records summary{cursor:pointer;color:var(--accent-deep)}
 .voice-records code{overflow-wrap:anywhere}
 .character-voice .voice-description{font-size:14px;color:var(--muted)}
+
+.character-metadata{display:grid;gap:10px;margin:20px 0 26px}
+.character-metadata>details{padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.character-metadata summary{cursor:pointer;font-weight:600;color:var(--accent-deep);overflow-wrap:anywhere}
+.character-metadata dl{margin:12px 0 0;display:grid;gap:10px}
+.character-metadata dt{font-weight:600;overflow-wrap:anywhere}
+.character-metadata dd{margin:2px 0 0;overflow-wrap:anywhere}
+.character-metadata p{white-space:pre-wrap;overflow-wrap:anywhere}
+.character-profile-section{margin:12px 0}
+.character-voice-heading{font-size:19px;margin:0 0 8px}

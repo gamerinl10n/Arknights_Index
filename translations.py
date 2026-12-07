@@ -135,3 +135,23 @@ for lang, values in {
     "ja": ("キャラクターボイス台詞", "{name}のボイス台詞", "キャラクターボイスの台詞表を言語別に比較できます。", "この言語の台詞はありません。", "他の言語と出典"),
 }.items():
     STRINGS[lang].update(zip(("character_voice", "character_voice_link", "character_voice_description", "character_voice_unavailable", "character_voice_sources"), values, strict=True))
+
+for lang, values in {
+    "ko": ("인물 자료", "{name} 인물 자료", "녹음 언어와 성우", "인물 프로필", "이 언어의 원본에 자료가 없습니다.", "성우명 미기재", "중국어(표준어)", "일본어", "한국어", "영어"),
+    "en": ("Character reference", "{name} character reference", "Recording languages and cast", "Character profile", "The source table has no entry for this language.", "Cast unlisted", "Mandarin Chinese", "Japanese", "Korean", "English"),
+    "zh": ("角色资料", "{name}的角色资料", "录音语言与配音演员", "角色档案", "该语言的原始表中没有相关资料。", "未标注配音演员", "普通话", "日语", "韩语", "英语"),
+    "ja": ("人物資料", "{name}の人物資料", "収録言語と声優", "人物ファイル", "この言語の原文に資料がありません。", "声優名の記載なし", "中国語（普通話）", "日本語", "韓国語", "英語"),
+}.items():
+    STRINGS[lang].update(zip(("character_reference", "character_reference_link", "character_recordings", "character_profile", "character_reference_unavailable", "character_cast_unavailable", "recording_CN_MANDARIN", "recording_JP", "recording_KR", "recording_EN"), values, strict=True))
+
+for code, labels in {
+    "RUS": ("러시아어", "Russian", "俄语", "ロシア語"),
+    "ITA": ("이탈리아어", "Italian", "意大利语", "イタリア語"),
+    "SPA": ("스페인어", "Spanish", "西班牙语", "スペイン語"),
+    "CN_TOPOLECT": ("중국어 방언", "Chinese regional speech", "汉语方言", "中国語の方言"),
+    "LINKAGE": ("컬래버레이션 음성 세트", "Collaboration voice set", "联动语音组", "コラボボイスセット"),
+    "FRE": ("프랑스어", "French", "法语", "フランス語"),
+    "GER": ("독일어", "German", "德语", "ドイツ語"),
+}.items():
+    for lang, label in zip(("ko", "en", "zh", "ja"), labels, strict=True):
+        STRINGS[lang][f"recording_{code}"] = label

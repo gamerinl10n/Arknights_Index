@@ -2,7 +2,50 @@
 {% block content %}
 <article class="document character-voice">
   <a class="back-link" href="{{ url_for('home', ui=ui, speaker=character, lang=voice_language) }}">← {{ t('back') }}</a>
-  <h1>{{ character_name }} · {{ t('character_voice') }}</h1>
+  <h1>{{ character_name }} · {{ t('character_reference') }}</h1>
+  {% set folder = source_folders[voice_language] %}
+  {% set profile = voice.profile.get(voice_language, []) if voice.profile else [] %}
+  {% set recordings = voice.recordings.get(voice_language, []) if voice.recordings else [] %}
+  {% set source = 'https://github.com/ArknightsAssets/ArknightsGamedata/blob/' ~ voice.revision ~ '/' ~ folder ~ '/gamedata/excel/' %}
+  <div class="character-metadata">
+    <details id="recording-credits">
+      <summary>{{ t('character_recordings') }}</summary>
+      {% if recordings %}
+      <dl>
+        {% for recording in recordings %}
+        <div>
+          <dt>{{ recording_labels.get(recording.language, recording.language) }}
+            {% if recording.word_key and recording.word_key != character %}<code>{{ recording.word_key }}</code>{% endif %}
+          </dt>
+          <dd>{{ recording.names|join(', ') if recording.names else t('character_cast_unavailable') }}</dd>
+        </div>
+        {% endfor %}
+      </dl>
+      <p><a href="{{ source }}charword_table.json">{{ t('source_file') }}</a></p>
+      {% else %}
+      <p>{{ t('character_reference_unavailable') }}</p>
+      {% endif %}
+    </details>
+    <details id="character-profile">
+      <summary>{{ t('character_profile') }}</summary>
+      {% if profile %}
+        {% for section in profile %}
+        <details class="character-profile-section">
+          <summary>{{ section.title }}</summary>
+          {% for entry in section.entries %}
+          {% if entry.unlock.label %}<p class="voice-description">{{ entry.unlock.label }}</p>{% endif %}
+          <p lang="{{ voice_language|replace('_', '-') }}">{{ entry.text }}</p>
+          {% endfor %}
+        </details>
+        {% endfor %}
+        <p><a href="{{ source }}handbook_info_table.json">{{ t('source_file') }}</a></p>
+      {% else %}
+      <p>{{ t('character_reference_unavailable') }}</p>
+      {% endif %}
+    </details>
+  </div>
+  <h2 class="character-voice-heading">{{ t('character_voice') }}</h2>
+  {% if voice['items'] %}
   <p class="voice-description">{{ t('character_voice_description') }}</p>
   <ol class="voice-records">
     {% for item in voice['items'] %}
@@ -34,5 +77,8 @@
     </li>
     {% endfor %}
   </ol>
+  {% else %}
+  <p class="voice-description">{{ t('character_voice_unavailable') }}</p>
+  {% endif %}
 </article>
 {% endblock %}

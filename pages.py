@@ -252,9 +252,9 @@ PAGES["changelog"]["sections"].insert(0, {
 })
 
 PAGES["changelog"]["sections"].insert(0, {
-    "title": "캐릭터 음성 대사 비교 · Character voice-line comparison",
+    "title": "인물 프로필과 음성 자료 · Character profiles and voice references",
     "paragraphs": [
-        "인물 검색 결과에서 캐릭터 음성 대사를 열고, 언어별 번역과 원본 표의 식별자를 비교할 수 있습니다.",
-        "Open character voice lines from the search results to compare localizations and check the original table identifiers.",
+        "인물 검색 결과에서 프로필과 녹음 언어·성우를 확인하고, 음성 대사의 언어별 번역과 원본 표의 식별자를 비교할 수 있습니다.",
+        "Open character profiles and recording credits from the search results, then compare localized voice lines and their original table identifiers.",
     ],
 })
