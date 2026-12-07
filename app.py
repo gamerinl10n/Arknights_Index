@@ -4,6 +4,7 @@ import argparse
 from contextlib import closing
 import json
 import os
+import re
 import secrets
 from pathlib import Path
 import sqlite3
@@ -24,7 +25,7 @@ from pages import PAGES
 from translations import STRINGS, UI_LANGS, tr
 from localized_pages import get_page
 import hashlib
-from catalog import aliases
+from catalog import aliases, characters
 from search_service import SearchService
 from translation_alignment import attach_comparisons, TARGET_LANGS
 from multilingual_search import search_all, variants
@@ -33,7 +34,7 @@ from discovery import ROBOTS_TXT, canonical_url, sitemap_xml
 ROOT = Path(__file__).resolve().parent
 
 
-def create_app(database=None, readonly=None, portrait_root=None):
+def create_app(database=None, readonly=None, portrait_root=None, voice_root=None):
     app = Flask(__name__, static_folder=None, template_folder=str(ROOT / "web"))
     app.config["MAX_CONTENT_LENGTH"] = 16384
     readonly = bool(os.environ.get("VERCEL")) if readonly is None else readonly
@@ -46,6 +47,13 @@ def create_app(database=None, readonly=None, portrait_root=None):
     )
     service = SearchService(database, readonly, portrait_root)
     open_db = service.open_db
+    voice_root = Path(voice_root or ROOT / "generated/voices")
+
+    def voice_file(character):
+        if character and re.fullmatch(r"char_[A-Za-z0-9_]+", character):
+            path = voice_root / f"{character}.json"
+            if path.is_file():
+                return path
 
     version = (
         os.environ.get("VERCEL_DEPLOYMENT_ID")
@@ -256,6 +264,29 @@ def create_app(database=None, readonly=None, portrait_root=None):
             bilingual_document=True,
         )
 
+    @app.route("/characters/<character>/voice")
+    def character_voice(character):
+        path = voice_file(character)
+        if path is None:
+            abort(404)
+        voice = json.loads(path.read_text(encoding="utf-8"))
+        ui = request.args.get("ui", "ko")
+        language = next(
+            (lang for lang in LANGUAGES if lang.startswith(ui + "_")), "ko_KR"
+        )
+        names = next(
+            (row["names"] for row in characters() if row["id"] == character), {}
+        )
+        name = next(iter(names.get(language, ())), character)
+        return render_template(
+            "character-voice.html",
+            voice=voice,
+            voice_language=language,
+            character=character,
+            character_name=name,
+            source_folders=LANGUAGES,
+        )
+
     @app.route("/api/search")
     def find():
         q = request.args
@@ -301,6 +332,12 @@ def create_app(database=None, readonly=None, portrait_root=None):
             key: service.portraits.identity(q.get(key, "").strip())
             for key in ("speaker", "target")
         }
+        for participant in result["participants"].values():
+            character = participant["character_id"]
+            if voice_file(character):
+                participant["voice_url"] = url_for(
+                    "character_voice", character=character
+                )
         return jsonify(result)
 
     @app.route("/api/context")

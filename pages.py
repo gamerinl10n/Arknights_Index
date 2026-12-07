@@ -250,3 +250,11 @@ PAGES["changelog"]["sections"].insert(0, {
         "Research how others refer to a character with only the target selected. Alongside names, find reference-expression candidates near names or the target’s turns within the same branch. Individually source-checked occurrences are distinguished from automatic candidates, with highlighted expressions, evidence, provenance and existing context controls. Candidates are not confirmed forms of address or exhaustive semantic resolution.",
     ],
 })
+
+PAGES["changelog"]["sections"].insert(0, {
+    "title": "캐릭터 음성 대사 비교 · Character voice-line comparison",
+    "paragraphs": [
+        "인물 검색 결과에서 캐릭터 음성 대사를 열고, 언어별 번역과 원본 표의 식별자를 비교할 수 있습니다.",
+        "Open character voice lines from the search results to compare localizations and check the original table identifiers.",
+    ],
+})

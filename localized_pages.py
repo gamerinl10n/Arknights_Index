@@ -455,3 +455,16 @@ for _lang in ("ko", "en", "ja", "zh"):
         PAGES["help"]["sections"].insert(0, {"title": tr(_lang, "reference_mode"), "paragraphs": [_text]})
     else:
         COPY[_lang]["help"].insert(0, (tr(_lang, "reference_mode"), _text))
+
+for _lang, _text in {
+    "ko": "인물 이름으로 검색한 뒤 결과 제목에서 해당 인물의 음성 대사를 엽니다. 각 항목의 ‘다른 언어와 출처’에서 언어별 대사표와 원본 식별자를 대조할 수 있습니다.",
+    "en": "Search for a character and open their voice lines from the results heading. Expand ‘Other languages and sources’ to compare translations and check the original identifiers.",
+    "zh": "搜索角色后，从结果标题打开该角色的语音台词。展开‘其他语言和来源’可对照各语言台词并查看原始标识。",
+    "ja": "人物名で検索し、結果の見出しからその人物のボイス台詞を開きます。「他の言語と出典」を開くと、各言語の台詞と原文の識別子を確認できます。",
+}.items():
+    _title = tr(_lang, "character_voice")
+    if _lang == "ko":
+        PAGES["help"]["sections"].append({"title": _title, "paragraphs": [_text]})
+    else:
+        COPY[_lang]["help"].append((_title, _text))
+        COPY[_lang]["changelog"].insert(0, (_title, _text))

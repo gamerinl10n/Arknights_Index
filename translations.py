@@ -127,3 +127,11 @@ for lang, values in {
     "ja": ("根拠の立ち絵 ID", "原文立ち絵指定行"),
 }.items():
     STRINGS[lang].update(zip(("reference_portrait", "reference_evidence_line"), values, strict=True))
+
+for lang, values in {
+    "ko": ("캐릭터 음성 대사", "{name} 음성 대사", "캐릭터 음성 대사표의 텍스트를 비교할 수 있습니다.", "이 언어의 대사 자료가 없습니다.", "다른 언어와 출처"),
+    "en": ("Character voice lines", "{name} voice lines", "Compare the text from the character voice-line tables.", "No line is available in this language.", "Other languages and sources"),
+    "zh": ("角色语音台词", "{name}的语音台词", "可对照角色语音台词表中的文本。", "暂无此语言的台词。", "其他语言和来源"),
+    "ja": ("キャラクターボイス台詞", "{name}のボイス台詞", "キャラクターボイスの台詞表を言語別に比較できます。", "この言語の台詞はありません。", "他の言語と出典"),
+}.items():
+    STRINGS[lang].update(zip(("character_voice", "character_voice_link", "character_voice_description", "character_voice_unavailable", "character_voice_sources"), values, strict=True))

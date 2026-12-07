@@ -9,6 +9,7 @@ on:
       - 'core.py'
       - 'catalog.py'
       - 'character_catalog.py'
+      - 'voice_catalog.py'
       - 'build.py'
       - 'build_portraits.py'
       - 'portraits.source.json'
@@ -55,5 +56,5 @@ jobs:
           if gh release view "$dataset_tag" >/dev/null 2>&1; then
             echo "Dataset already published: $dataset_tag"
           else
-            gh release create "$dataset_tag" generated/dataset.zip --target "$GITHUB_SHA" --title "Search dataset $dataset_tag" --notes "Generated search snapshot, localized character catalog and portraits. No raw script archive. Source revision is pinned in dataset-source.json." --latest=false
+            gh release create "$dataset_tag" generated/dataset.zip --target "$GITHUB_SHA" --title "Search dataset $dataset_tag" --notes "Generated search snapshot, localized character and voice-line catalogs and portraits. No raw script archive. Source revision is pinned in dataset-source.json." --latest=false
           fi

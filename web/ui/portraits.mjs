@@ -1,4 +1,4 @@
-import { $, el } from "./dom.mjs";
+import { $, el, t } from "./dom.mjs";
 
 /** Decorative avatars never replace accessible names or alter search text. */
 export function portrait(identity = {}, className = "") {
@@ -43,4 +43,17 @@ export function setResultTitle(text, participants = {}, search = {}) {
       title.append(portrait(participants[key] || {}, "title-portrait"));
   }
   title.append(el("span", text));
+  const linked = new Set();
+  for (const key of ["speaker", "target"]) {
+    const url = participants[key]?.voice_url;
+    if (!search[key] || !url || linked.has(url)) continue;
+    linked.add(url);
+    const link = el(
+      "a",
+      t("character_voice_link", { name: search[key] }),
+      "voice-reference-link",
+    );
+    link.href = `${url}?${new URLSearchParams({ ui: window.ASI.ui })}`;
+    title.append(link);
+  }
 }

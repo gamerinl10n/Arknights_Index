@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import tempfile
 from urllib.error import HTTPError
@@ -16,6 +17,7 @@ INPUTS = (
     "core.py",
     "catalog.py",
     "character_catalog.py",
+    "voice_catalog.py",
     "build.py",
     "build_portraits.py",
     "dataset.py",
@@ -25,6 +27,7 @@ INPUTS = (
     "sync.py",
     "translation_alignment.py",
 )
+VOICE_PATH = re.compile(r"generated/voices/char_[A-Za-z0-9_]+\.json")
 RELEASES = "https://github.com/gamerinl10n/Arknights_Index/releases/download"
 
 
@@ -41,13 +44,16 @@ def bundle_paths(root):
         root / "characters.json",
         root / "characters.source.json",
         *sorted((root / "generated/portraits").glob("*")),
+        *sorted((root / "generated/voices").glob("*.json")),
     ]
 
 
 def pack(root=Path("."), output=Path("generated/dataset.zip")):
     manifest = {"fingerprint": fingerprint(root), "files": {}}
     paths = bundle_paths(root)
-    if len(paths) < 4:
+    if len(paths) < 5 or not any(
+        VOICE_PATH.fullmatch(path.relative_to(root).as_posix()) for path in paths
+    ):
         raise ValueError("Incomplete dataset")
     for path in paths:
         manifest["files"][path.relative_to(root).as_posix()] = hashlib.sha256(
@@ -84,12 +90,16 @@ def restore(archive_path, root=Path(".")):
             "manifest.json"
         }:
             raise ValueError("Incomplete dataset manifest")
+        voice_names = {name for name in names if VOICE_PATH.fullmatch(name)}
+        if not voice_names:
+            raise ValueError("Missing character voice data")
         for name, digest in names.items():
             path = Path(name)
-            if name not in required and (
-                path.parent.as_posix() != "generated/portraits"
-                or path.suffix != ".webp"
-            ):
+            is_portrait = (
+                path.parent.as_posix() == "generated/portraits"
+                and path.suffix == ".webp"
+            )
+            if name not in required and name not in voice_names and not is_portrait:
                 raise ValueError("Unexpected bundle path")
             if archive.getinfo(name).file_size > 200 * 1024**2:
                 raise ValueError("Dataset member too large")
@@ -99,6 +109,10 @@ def restore(archive_path, root=Path(".")):
             temporary = Path(folder) / name
             temporary.parent.mkdir(parents=True, exist_ok=True)
             temporary.write_bytes(content)
+        # Discard obsolete characters only after validating the complete bundle.
+        for path in (root / "generated/voices").glob("*.json"):
+            if path.relative_to(root).as_posix() not in voice_names:
+                path.unlink()
         for name in names:
             destination = root / name
             destination.parent.mkdir(parents=True, exist_ok=True)

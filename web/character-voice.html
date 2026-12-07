@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<article class="document character-voice">
+  <a class="back-link" href="{{ url_for('home', ui=ui, speaker=character, lang=voice_language) }}">← {{ t('back') }}</a>
+  <h1>{{ character_name }} · {{ t('character_voice') }}</h1>
+  <p class="voice-description">{{ t('character_voice_description') }}</p>
+  <ol class="voice-records">
+    {% for item in voice['items'] %}
+    {% set primary = item.variants.get(voice_language) %}
+    {% set source_record = primary or (item.variants.values()|first) %}
+    <li>
+      {% if source_record.word_key and source_record.word_key != character %}<p class="voice-description"><code>{{ source_record.word_key }}</code></p>{% endif %}
+      {% if primary %}
+      <h2>{{ primary.title or item.id }}</h2>
+      <p lang="{{ voice_language|replace('_', '-') }}">{{ primary.text }}</p>
+      {% if primary.lock_description %}<p class="voice-description">{{ primary.lock_description }}</p>{% endif %}
+      {% else %}
+      <h2>{{ item.id }}</h2>
+      <p class="voice-description">{{ t('character_voice_unavailable') }}</p>
+      {% endif %}
+      <details>
+        <summary>{{ t('character_voice_sources') }}</summary>
+        {% for lang, record in item.variants.items() %}
+        <div lang="{{ lang|replace('_', '-') }}">
+          <h3>{{ corpus_languages[lang] }} · {{ record.title or item.id }}</h3>
+          {% if lang != voice_language %}
+          <p>{{ record.text }}</p>
+          {% if record.lock_description %}<p class="voice-description">{{ record.lock_description }}</p>{% endif %}
+          {% endif %}
+          <a aria-label="{{ corpus_languages[lang] }} · {{ t('source_details') }} · {{ record.source_key }}" href="https://github.com/ArknightsAssets/ArknightsGamedata/blob/{{ voice.revision }}/{{ source_folders[lang] }}/gamedata/excel/charword_table.json"><code>{{ record.source_key }}</code></a>
+        </div>
+        {% endfor %}
+      </details>
+    </li>
+    {% endfor %}
+  </ol>
+</article>
+{% endblock %}
