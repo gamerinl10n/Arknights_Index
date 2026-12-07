@@ -43,6 +43,7 @@ class VoiceCatalogTest(unittest.TestCase):
             "charWordId": line_id,
             "charId": char_id,
             "voiceId": "CN_002",
+            "wordKey": char_id,
             "voiceText": text,
             "voiceTitle": "Sample",
             "voiceIndex": index,
@@ -81,16 +82,40 @@ class VoiceCatalogTest(unittest.TestCase):
         self.assertEqual(set(shared["variants"]), set(LANGUAGES))
         self.assertEqual(shared["variants"]["ko_KR"]["text"], " 한국어 ")
         self.assertEqual(shared["variants"]["zh_CN"]["source_key"], "localized_key")
+        self.assertEqual(shared["variants"]["zh_CN"]["word_key"], "char_012_sample")
         self.assertEqual(
             shared["variants"]["zh_CN"]["asset_key"], "char_012_sample/CN_002"
         )
-        self.assertEqual(shared["variants"]["zh_CN"]["unlock_params"], [{"valueInt": 40}])
+        self.assertEqual(
+            shared["variants"]["zh_CN"]["unlock_params"], [{"valueInt": 40}]
+        )
         self.assertEqual(counts["characters"], 1)
         self.assertEqual(counts["items"], 2)
         self.assertEqual(counts["languages"]["zh_CN"]["entries"], 2)
         other_output = self.root / "other"
         build_voice_catalog(self.root, REVISION, other_output)
         self.assertEqual(filename.read_bytes(), (other_output / filename.name).read_bytes())
+
+    def test_keeps_voice_sets_with_the_same_voice_id_separate(self):
+        self.set_up_tables()
+        alternate = self.row("方言", line_id="char_012_sample_CN_TOPOLECT_CN_002")
+        alternate["wordKey"] = "char_012_sample_CN_TOPOLECT"
+        self.write_table("zh_CN", {"original": self.row("中文"), "alternate": alternate})
+        counts = build_voice_catalog(self.root, REVISION, self.output)
+        self.assertEqual(counts["items"], 2)
+        payload = json.loads(
+            (self.output / "char_012_sample.json").read_text(encoding="utf-8")
+        )
+        first, second = payload["items"]
+        self.assertEqual(first["id"], "char_012_sample_CN_TOPOLECT_CN_002")
+        self.assertEqual(second["id"], "shared")
+        self.assertEqual(
+            first["variants"]["zh_CN"]["voice_id"],
+            second["variants"]["zh_CN"]["voice_id"],
+        )
+        self.assertEqual(
+            first["variants"]["zh_CN"]["word_key"], "char_012_sample_CN_TOPOLECT"
+        )
 
     def test_missing_text_remains_missing(self):
         self.set_up_tables()
@@ -111,7 +136,9 @@ class VoiceCatalogTest(unittest.TestCase):
 
     def test_rejects_unsafe_output_names_before_writing(self):
         self.set_up_tables()
-        self.write_table("en_US", {"bad_path": self.row("English", char_id="../outside")})
+        self.write_table(
+            "en_US", {"bad_path": self.row("English", char_id="../outside")}
+        )
         with self.assertRaisesRegex(ValueError, "Invalid voice identity.*bad_path"):
             build_voice_catalog(self.root, REVISION, self.output)
         self.assertFalse(self.output.exists())
@@ -137,7 +164,9 @@ class VoiceCatalogTest(unittest.TestCase):
         row = self.row("English")
         row["voiceId"] = "CN_999"
         self.write_table("en_US", {"mismatch": row})
-        with self.assertRaisesRegex(ValueError, "Conflicting voice identity.*mismatch"):
+        with self.assertRaisesRegex(
+            ValueError, "Conflicting voice identity.*mismatch"
+        ):
             build_voice_catalog(self.root, REVISION, self.output)
 
 
