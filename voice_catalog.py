@@ -73,18 +73,17 @@ def build_voice_catalog(root: Path, revision: str, output: Path) -> dict:
                 raise ValueError(f"Conflicting voice identity {line_id!r} in {location}")
 
             voice_text = row.get("voiceText")
-            if voice_text is None or (
-                isinstance(voice_text, str) and not voice_text.strip()
-            ):
+            if voice_text is not None and not isinstance(voice_text, str):
+                raise ValueError(f"Invalid voice text in {location}")
+            if voice_text is None or not voice_text.strip():
                 missing_text += 1
                 continue
-            if not isinstance(voice_text, str):
-                raise ValueError(f"Invalid voice text in {location}")
             variants = characters.setdefault(char_id, {}).setdefault(line_id, {})
             variants[language] = {
                 "title": row.get("voiceTitle"),
                 "text": voice_text,
                 "voice_id": voice_id,
+                "word_key": row.get("wordKey"),
                 "index": index,
                 "unlock_type": row.get("unlockType"),
                 "unlock_params": row.get("unlockParam"),
