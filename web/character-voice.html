@@ -8,7 +8,7 @@
     {% for item in voice['items'] %}
     {% set primary = item.variants.get(voice_language) %}
     {% set source_record = primary or (item.variants.values()|first) %}
-    <li>
+    <li data-voice-id="{{ item.id }}">
       {% if source_record.word_key and source_record.word_key != character %}<p class="voice-description"><code>{{ source_record.word_key }}</code></p>{% endif %}
       {% if primary %}
       <h2>{{ primary.title or item.id }}</h2>
