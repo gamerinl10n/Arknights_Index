@@ -58,6 +58,8 @@ def audit(voice_root, media, *, details=False):
             status = "unregistered"
         elif stale:
             status = "stale_revision"
+        elif media.stream_origin:
+            status = "stream_configured"
         elif filename not in media.files:
             status = "missing_file"
         else:
@@ -97,10 +99,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--voice-root", type=Path, default=Path("generated/voices"))
     parser.add_argument("--media-root", type=Path)
+    parser.add_argument("--stream-origin")
+    parser.add_argument("--stream-manifest", type=Path)
     parser.add_argument("--details", action="store_true")
     args = parser.parse_args()
     try:
-        report = audit(args.voice_root, VoiceMedia(args.media_root), details=args.details)
+        manifest = (
+            args.stream_manifest.read_text(encoding="utf-8")
+            if args.stream_manifest is not None
+            else None
+        )
+        media = VoiceMedia(
+            args.media_root,
+            stream_origin=args.stream_origin,
+            stream_manifest=manifest,
+        )
+        report = audit(args.voice_root, media, details=args.details)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"Voice inventory failed: {error}\n")
     print(json.dumps(report, ensure_ascii=False, sort_keys=True))

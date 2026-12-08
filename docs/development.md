@@ -354,3 +354,22 @@ python voice_inventory.py --voice-root generated/voices --media-root /path/to/me
 정확하게 대응되는 녹음 세트를 찾지 못한 대사는 별도 집계합니다. 이 숫자가 게임 전체 음원의 개수나 재생 가능 범위를 뜻하지 않습니다.
 검사는 파일 존재를 확인하며 음원의 디코딩이나 공개 재생 허가를 판정하지 않습니다.
 PRTS 바로가기는 공개 음성 기록 페이지를 직접 확인한 캐릭터 ID를 기준으로 표시합니다.
+
+### 외부에서 제공하는 음원의 브라우저 재생
+
+공개 재생에 사용할 수 있는 음원을 HTTPS 서버에 호스팅하는 경우에는
+`ASI_VOICE_STREAM_ORIGIN`을 경로 없는 HTTPS 오리진으로,
+`ASI_VOICE_STREAM_MANIFEST`를 위와 같은 구조의 JSON 문자열로 설정합니다.
+이 모드의 파일명에는 `clips/example-texas-jp.ogg`처럼 해당 호스트 안의 상대 경로를 넣을 수 있습니다.
+로컬 파일 모드와 동시에 설정하지 않습니다. 사용자 브라우저가 미디어 서버에 직접 접속하므로
+원본 호스트는 인덱스 페이지에서 재생할 수 있어야 하고, 공개 요청에 맞는 응답 헤더를 제공해야 합니다.
+인덱스는 음원을 프록시하거나 내려받지 않습니다. 파일명 및 주소에는 인증정보를 넣지 않습니다.
+
+배포 환경 변수 크기 한도에 맞는 파일럿 용도입니다. 전체 목록 배포는 대용량 버전 고정 목록 공급 경로를
+별도로 마련해야 합니다. 목록은 다음 명령으로 사전 점검할 수 있습니다.
+
+```sh
+python voice_inventory.py --stream-origin https://audio.example.com --stream-manifest manifest.json
+```
+
+`stream_configured`는 목록에 등록했다는 뜻입니다. 스트림 응답이나 디코딩은 브라우저에서 실제 재생해 확인합니다.

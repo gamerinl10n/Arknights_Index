@@ -114,16 +114,29 @@ def prts_url(character):
 
 
 class VoiceMedia:
-    def __init__(self, root):
+    def __init__(self, root, *, stream_origin=None, stream_manifest=None):
         self.revision = None
+        self.stream_origin = None
         self.characters = {}
         self.registered = {}
         self.files = {}
-        if root is None:
+        if stream_origin is not None or stream_manifest is not None:
+            if root is not None:
+                raise ValueError("Choose local voice files or an external voice stream")
+            if not stream_origin or not re.fullmatch(
+                r"https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?[.])+[a-z]{2,63}",
+                stream_origin,
+            ):
+                raise ValueError("Voice stream origin must be an HTTPS hostname")
+            if not stream_manifest:
+                raise ValueError("Voice stream manifest is required")
+            self.stream_origin = stream_origin
+            manifest = json.loads(stream_manifest)
+        elif root is not None:
+            root = Path(root).resolve()
+            manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+        else:
             return
-
-        root = Path(root).resolve()
-        manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
         revision = manifest["revision"]
         if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
             raise ValueError("Invalid voice media revision")
@@ -138,17 +151,21 @@ class VoiceMedia:
                 for recording, filename in recordings.items():
                     if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,31}", recording):
                         raise ValueError("Invalid voice media recording code")
+                    pattern = r"[A-Za-z0-9_-]+[.](mp3|ogg|wav|m4a)"
+                    if self.stream_origin:
+                        pattern = r"(?:[A-Za-z0-9_-]+/)*" + pattern
                     if not isinstance(filename, str) or not re.fullmatch(
-                        r"[A-Za-z0-9_-]+[.](mp3|ogg|wav|m4a)", filename
+                        pattern, filename
                     ):
                         raise ValueError("Invalid voice media filename")
-                    path = (root / filename).resolve()
-                    if path.parent != root:
-                        raise ValueError("Voice media file escapes its directory")
                     self.registered[(character, line, recording)] = filename
-                    if not path.is_file():
-                        continue
-                    self.files[filename] = path
+                    if not self.stream_origin:
+                        path = (root / filename).resolve()
+                        if path.parent != root:
+                            raise ValueError("Voice media file escapes its directory")
+                        if not path.is_file():
+                            continue
+                        self.files[filename] = path
                     self.characters.setdefault(character, {}).setdefault(line, {})[
                         recording
                     ] = filename

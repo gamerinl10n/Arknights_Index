@@ -83,7 +83,7 @@
       {% for recording, filename in voice_clips.get(item.id, {}).items() %}
       <div class="voice-playback">
         <p id="{{ anchor }}-recording-{{ recording }}">{{ recording_labels.get(recording, recording) }}</p>
-        <audio controls preload="none" aria-labelledby="{{ anchor }}-recording-{{ recording }}" src="{{ url_for('voice_media_file', filename=filename) }}"></audio>
+        <audio controls preload="none" aria-labelledby="{{ anchor }}-recording-{{ recording }}" src="{{ voice_stream_origin ~ '/' ~ filename if voice_stream_origin else url_for('voice_media_file', filename=filename) }}"></audio>
       </div>
       {% endfor %}
       {% set comparison = namespace(rows=[]) %}

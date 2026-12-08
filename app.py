@@ -56,7 +56,11 @@ def create_app(
     service = SearchService(database, readonly, portrait_root)
     open_db = service.open_db
     voice_root = Path(voice_root or ROOT / "generated/voices")
-    voice_media = VoiceMedia(voice_media_root or os.environ.get("ASI_VOICE_MEDIA_ROOT"))
+    voice_media = VoiceMedia(
+        voice_media_root or os.environ.get("ASI_VOICE_MEDIA_ROOT"),
+        stream_origin=os.environ.get("ASI_VOICE_STREAM_ORIGIN"),
+        stream_manifest=os.environ.get("ASI_VOICE_STREAM_MANIFEST"),
+    )
 
     def voice_file(character):
         if character and re.fullmatch(r"char_[A-Za-z0-9_]+", character):
@@ -165,6 +169,11 @@ def create_app(
             "frame-src https:; style-src 'self' 'unsafe-inline'; "
             "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
         )
+        if request.endpoint == "character_voice" and voice_media.stream_origin:
+            response.headers["Content-Security-Policy"] += (
+                f"; media-src 'self' {voice_media.stream_origin}"
+            )
+            response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
     @app.errorhandler(ValueError)
@@ -306,6 +315,7 @@ def create_app(
             voice_query=voice_query,
             voice_items=voice_items,
             voice_clips=voice_media.for_character(character, voice["revision"]),
+            voice_stream_origin=voice_media.stream_origin,
             voice_archive_url=archive_url(character),
             prts_voice_url=prts_url(character),
             voice_language=language,
