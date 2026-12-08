@@ -44,6 +44,9 @@
       {% endif %}
     </details>
   </div>
+  {% if prts_voice_url %}
+  <p><a href="{{ prts_voice_url }}" rel="external">{{ t('prts_voice_link') }}</a></p>
+  {% endif %}
   {% if voice_archive_url %}
   <p><a href="{{ voice_archive_url }}" rel="external">{{ t('voice_archive_link') }}</a></p>
   {% endif %}

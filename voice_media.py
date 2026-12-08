@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import re
+from urllib.parse import quote
 
 
 # Source roster: PseudoMon/tlvr@0c6baa53a232366dc298a8c3f657dbb34812c7d6.
@@ -98,10 +99,25 @@ def archive_url(character):
     return None
 
 
+_PRTS_TITLES = {
+    "char_102_texas": "德克萨斯",
+    "char_103_angel": "能天使",
+    "char_1028_texas2": "缄默德克萨斯",
+}
+
+
+def prts_url(character):
+    title = _PRTS_TITLES.get(character)
+    if title is not None:
+        return f"https://prts.wiki/w/{quote(title)}/%E8%AF%AD%E9%9F%B3%E8%AE%B0%E5%BD%95"
+    return None
+
+
 class VoiceMedia:
     def __init__(self, root):
         self.revision = None
         self.characters = {}
+        self.registered = {}
         self.files = {}
         if root is None:
             return
@@ -129,6 +145,7 @@ class VoiceMedia:
                     path = (root / filename).resolve()
                     if path.parent != root:
                         raise ValueError("Voice media file escapes its directory")
+                    self.registered[(character, line, recording)] = filename
                     if not path.is_file():
                         continue
                     self.files[filename] = path

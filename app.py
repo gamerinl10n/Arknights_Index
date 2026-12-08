@@ -31,7 +31,7 @@ from translation_alignment import attach_comparisons, TARGET_LANGS
 from multilingual_search import search_all, variants
 from discovery import ROBOTS_TXT, canonical_url, sitemap_xml
 from voice_filters import filter_voice_lines
-from voice_media import VoiceMedia, archive_url
+from voice_media import VoiceMedia, archive_url, prts_url
 
 ROOT = Path(__file__).resolve().parent
 
@@ -307,6 +307,7 @@ def create_app(
             voice_items=voice_items,
             voice_clips=voice_media.for_character(character, voice["revision"]),
             voice_archive_url=archive_url(character),
+            prts_voice_url=prts_url(character),
             voice_language=language,
             character=character,
             character_name=name,

@@ -179,3 +179,11 @@ for lang, label in {
     "ja": "TLVRボイスアーカイブを開く",
 }.items():
     STRINGS[lang]["voice_archive_link"] = label
+
+for lang, label in {
+    "ko": "PRTS에서 듣기",
+    "en": "Listen on PRTS",
+    "zh": "在 PRTS 收听",
+    "ja": "PRTSで聴く",
+}.items():
+    STRINGS[lang]["prts_voice_link"] = label

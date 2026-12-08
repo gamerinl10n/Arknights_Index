@@ -341,3 +341,16 @@ API 예: `/api/search?target=아미야&mention_mode=reference_candidates&details
 `revision`은 현재 대사 카탈로그 원본 SHA, 두 번째 키는 정확한 대사 ID, 세 번째는 녹음 언어·세트 코드입니다.
 텍스트 언어로 녹음 언어를 추정하지 않습니다. 파일이 빠지거나 카탈로그 버전이 다르면 해당 플레이어를 표시하지 않습니다.
 카탈로그 갱신 때는 새 원본 버전에 맞춰 대응 확인을 다시 수행하세요. 앱은 등록된 파일만 요청 범위로 제공하며 음원 다운로드나 외부 음원 핫링크를 자동화하지 않습니다.
+
+### 음원 등록 범위 점검
+
+```sh
+python voice_inventory.py --voice-root generated/voices
+python voice_inventory.py --voice-root generated/voices --media-root /path/to/media --details
+```
+
+같은 지역 자료의 대사 `word_key`와 녹음 세트 `word_key`를 정확히 대조합니다.
+등록됨과 실제 파일 존재를 구별하고, 다른 리비전의 등록과 대응이 확인되지 않은 등록은 따로 집계합니다.
+정확하게 대응되는 녹음 세트를 찾지 못한 대사는 별도 집계합니다. 이 숫자가 게임 전체 음원의 개수나 재생 가능 범위를 뜻하지 않습니다.
+검사는 파일 존재를 확인하며 음원의 디코딩이나 공개 재생 허가를 판정하지 않습니다.
+PRTS 바로가기는 공개 음성 기록 페이지를 직접 확인한 캐릭터 ID를 기준으로 표시합니다.
