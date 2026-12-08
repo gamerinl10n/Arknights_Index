@@ -15,7 +15,7 @@ test('opens a character voice reference from an existing search', async ({page},
   await expect(page).toHaveURL(/\/characters\/char_102_texas\/voice\?ui=ko$/);
   await expect(page.getByRole('heading', {name: '텍사스 · 인물 자료'})).toBeVisible();
   await expect(page.getByRole('link', {name: 'PRTS에서 듣기'})).toHaveAttribute(
-    'href', 'https://prts.wiki/w/%E5%BE%97%E5%85%8B%E8%90%A8%E6%96%AF/%E8%AF%AD%E9%9F%B3%E8%AE%B0%E5%BD%95',
+    'href', `https://prts.wiki/w/${encodeURIComponent('德克萨斯')}/${encodeURIComponent('语音记录')}`,
   );
   await expect(page.getByRole('link', {name: 'TLVR 음성 아카이브 열기'})).toHaveAttribute(
     'href', 'https://pseudomon.github.io/tlvr/operators/texas',
