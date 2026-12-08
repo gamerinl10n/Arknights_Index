@@ -314,3 +314,30 @@ API 예: `/api/search?target=아미야&mention_mode=reference_candidates&details
 새 연결을 추가할 때 고정 원본을 읽고 해당 발화와 장면·초상화 근거를 확인한 뒤 `reference-links.json`에 target_id,lang,path,revision,source,ordinal,line_hash,expression,anchor_ordinal,anchor_hash,evidence를 기록한다. 이름이나 가까운 발화만으로 source_checked로 올리지 않는다. 이름 충돌이나 장면의 대상이 불확실하면 후보로 남긴다. `python scripts/verify_reference_links.py data/upstream`로 원본 revision·발화 해시·초상화 명령을 검증한다. 이 검사는 의미 해석의 인간 검토를 대신하지 않는다. 덤프·DB는 커밋하지 않는다. JSON은 실행 패키지 includeFiles에만 포함되며 데이터 묶음 재발행을 유발하지 않는다.
 
 검사: `python -m unittest discover -s tests -v`, `npm test`, 문법/포맷 검사 및 `npx playwright test tests/browser/references.spec.cjs tests/browser/mentions.spec.cjs tests/browser/update-banner.spec.cjs`. 실제 데이터 검증은 합성 테스트와 구분하고 로컬 시간만 기록한다.
+
+## 캐릭터 녹음 재생
+
+인물 자료는 검증한 기본 캐릭터 ID에 한해 TLVR의 해당 페이지로 연결합니다. 목록은
+[PseudoMon/tlvr의 고정 커밋](https://github.com/PseudoMon/tlvr/tree/0c6baa53a232366dc298a8c3f657dbb34812c7d6)의
+`data/charlist.json`을 실제 게시 페이지와 대조했습니다. 외부 페이지의 녹음 범위와 갱신 시점은 아카이브에 따릅니다.
+
+직접 재생할 권한이 있는 소장 음원은 운영자가 웹 서버에 별도로 탑재하고
+`ASI_VOICE_MEDIA_ROOT`를 그 절대 경로로 지정합니다. 기존 Vercel 데이터 번들에는 음원을 포함하지 않습니다.
+아래는 `manifest.json` 형식 예시입니다. 실제 음원이나 실제 데이터 리비전을 뜻하지 않습니다.
+
+```json
+{
+  "revision": "0123456789abcdef0123456789abcdef01234567",
+  "characters": {
+    "char_102_texas": {
+      "char_102_texas_CN_001": {
+        "JP": "example-texas-jp.ogg"
+      }
+    }
+  }
+}
+```
+
+`revision`은 현재 대사 카탈로그 원본 SHA, 두 번째 키는 정확한 대사 ID, 세 번째는 녹음 언어·세트 코드입니다.
+텍스트 언어로 녹음 언어를 추정하지 않습니다. 파일이 빠지거나 카탈로그 버전이 다르면 해당 플레이어를 표시하지 않습니다.
+카탈로그 갱신 때는 새 원본 버전에 맞춰 대응 확인을 다시 수행하세요. 앱은 등록된 파일만 요청 범위로 제공하며 음원 다운로드나 외부 음원 핫링크를 자동화하지 않습니다.

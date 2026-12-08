@@ -285,3 +285,5 @@ html[data-theme=dark] mark.name-highlight.query-highlight{background:#315b50}
 .voice-copy-actions:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
 .voice-copy-actions textarea{flex-basis:100%;min-width:0}
 .voice-copy-actions [role=status]{font-size:14px;color:var(--muted)}
+
+.voice-playback audio{display:block;max-width:100%;margin:4px 0 8px}

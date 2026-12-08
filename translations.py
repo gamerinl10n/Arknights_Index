@@ -171,3 +171,11 @@ for lang, values in {
     "ja": ("台詞リンクをコピー", "対照表をコピー", "コピーしました。", "選択された内容を手動でコピーしてください。"),
 }.items():
     STRINGS[lang].update(zip(("voice_copy_link", "voice_copy_table", "voice_copy_success", "voice_copy_manual"), values, strict=True))
+
+for lang, label in {
+    "ko": "TLVR 음성 아카이브 열기",
+    "en": "Open TLVR voice archive",
+    "zh": "打开 TLVR 语音档案",
+    "ja": "TLVRボイスアーカイブを開く",
+}.items():
+    STRINGS[lang]["voice_archive_link"] = label

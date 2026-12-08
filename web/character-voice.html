@@ -44,6 +44,9 @@
       {% endif %}
     </details>
   </div>
+  {% if voice_archive_url %}
+  <p><a href="{{ voice_archive_url }}" rel="external">{{ t('voice_archive_link') }}</a></p>
+  {% endif %}
   <h2 id="voice-lines" class="character-voice-heading">{{ t('character_voice') }}</h2>
   {% if voice['items'] %}
   <p class="voice-description">{{ t('character_voice_description') }}</p>
@@ -74,6 +77,12 @@
       <h2>{{ item.id }}</h2>
       <p class="voice-description">{{ t('character_voice_unavailable') }}</p>
       {% endif %}
+      {% for recording, filename in voice_clips.get(item.id, {}).items() %}
+      <div class="voice-playback">
+        <p id="{{ anchor }}-recording-{{ recording }}">{{ recording_labels.get(recording, recording) }}</p>
+        <audio controls preload="none" aria-labelledby="{{ anchor }}-recording-{{ recording }}" src="{{ url_for('voice_media_file', filename=filename) }}"></audio>
+      </div>
+      {% endfor %}
       {% set comparison = namespace(rows=[]) %}
       {% for lang in ('ko_KR', 'zh_CN', 'ja_JP', 'en_US') %}
         {% set record = item.variants.get(lang, {}) %}

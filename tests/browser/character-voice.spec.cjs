@@ -8,6 +8,9 @@ test('opens a character voice reference from an existing search', async ({page})
   await entry.click();
   await expect(page).toHaveURL(/\/characters\/char_102_texas\/voice\?ui=ko$/);
   await expect(page.getByRole('heading', {name: '텍사스 · 인물 자료'})).toBeVisible();
+  await expect(page.getByRole('link', {name: 'TLVR 음성 아카이브 열기'})).toHaveAttribute(
+    'href', 'https://pseudomon.github.io/tlvr/operators/texas.html',
+  );
   const credits = page.locator('#recording-credits');
   await credits.getByText('녹음 언어와 성우', {exact: true}).click();
   const japanese = credits.locator('[data-recording-language="JP"] dt span').first();
