@@ -5,8 +5,7 @@ const origin = 'https://voice-fixture.example';
 const clip = origin + '/clips/test.wav';
 const path = '/characters/char_102_texas/voice?ui=ko';
 
-function syntheticWav() {
-  const samples = 8000;
+function syntheticWav(samples = 8000) {
   const wav = Buffer.alloc(44 + samples * 2);
   wav.write('RIFF', 0);
   wav.writeUInt32LE(wav.length - 8, 4);
@@ -60,4 +59,51 @@ print(json.dumps({"body": response.text, "csp": response.headers["Content-Securi
   await audio.evaluate(el => { el.muted = true; return el.play(); });
   await expect.poll(() => audio.evaluate(el => el.currentTime)).toBeGreaterThan(0.1);
   expect(await audio.evaluate(el => el.duration)).toBeCloseTo(1);
+});
+
+test('compares local recordings without uploading audio', async ({page}) => {
+  const writes = [];
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => {
+    if (/^https?:/.test(request.url()) && /^(POST|PUT|PATCH)$/.test(request.method())) {
+      writes.push(request.url());
+    }
+  });
+  await page.goto(path);
+  const first = page.locator('[data-voice-id="char_102_texas_CN_001"]');
+  const second = page.locator('[data-voice-id="char_102_texas_CN_002"]');
+  const panel = page.locator('#local-voice-panel');
+  const audio = panel.locator('audio');
+  const choose = async (line, files) => {
+    const pending = page.waitForEvent('filechooser');
+    await line.locator('[data-local-audio-open]').click();
+    await (await pending).setFiles(files);
+  };
+  const file = (name, samples) => ({name, mimeType: 'audio/wav', buffer: syntheticWav(samples)});
+  const verifyPlayback = async duration => {
+    await expect(audio).toHaveAttribute('src', /^blob:/);
+    await audio.evaluate(el => { el.muted = true; return el.play(); });
+    await expect.poll(() => audio.evaluate(el => el.currentTime)).toBeGreaterThan(0.05);
+    expect(await audio.evaluate(el => el.duration)).toBeCloseTo(duration, 2);
+  };
+
+  await expect(page.locator('#local-voice-files')).toHaveAttribute('multiple', '');
+  await expect(audio).toHaveCount(0);
+  await choose(first, [file('japanese.wav', 8000), file('korean.wav', 16000)]);
+  await expect(first.locator('#local-voice-panel')).toBeVisible();
+  await verifyPlayback(1);
+  await panel.locator('select').selectOption({label: 'korean.wav'});
+  await verifyPlayback(2);
+
+  await choose(second, [file('another.wav', 12000)]);
+  await expect(first.locator('#local-voice-panel')).toHaveCount(0);
+  await expect(second.locator('#local-voice-panel')).toBeVisible();
+  await verifyPlayback(1.5);
+  await panel.locator('[data-local-audio-clear]').click();
+  await expect(panel).toBeHidden();
+  await expect(audio).toHaveCount(0);
+  await expect(second.locator('[data-local-audio-open]')).toBeFocused();
+  expect(writes).toEqual([]);
+  expect(errors).toEqual([]);
 });

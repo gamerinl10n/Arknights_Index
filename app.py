@@ -169,10 +169,12 @@ def create_app(
             "frame-src https:; style-src 'self' 'unsafe-inline'; "
             "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
         )
-        if request.endpoint == "character_voice" and voice_media.stream_origin:
-            media_source = f"; media-src 'self' {voice_media.stream_origin}"
-            response.headers["Content-Security-Policy"] += media_source
-            response.headers["Referrer-Policy"] = "no-referrer"
+        if request.endpoint == "character_voice":
+            media_source = "; media-src 'self'"
+            if voice_media.stream_origin:
+                media_source += " " + voice_media.stream_origin
+                response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["Content-Security-Policy"] += media_source + " blob:"
         return response
 
     @app.errorhandler(ValueError)

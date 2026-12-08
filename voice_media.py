@@ -100,6 +100,12 @@ def archive_url(character):
 
 
 _PRTS_TITLES = {
+    "char_002_amiya": "阿米娅",
+    "char_003_kalts": "凯尔希",
+    "char_010_chen": "陈",
+    "char_1013_chen2": "假日威龙陈",
+    "char_140_whitew": "拉普兰德",
+    "char_172_svrash": "银灰",
     "char_102_texas": "德克萨斯",
     "char_103_angel": "能天使",
     "char_1028_texas2": "缄默德克萨斯",

@@ -92,6 +92,7 @@
         {% set comparison.rows = comparison.rows + [[lang, record.title or '', record.text or '', record.lock_description or '', record.source_key or '', record.word_key or '', voice.revision]] %}
       {% endfor %}
       <div class="voice-copy-actions" hidden>
+        <button type="button" class="button" data-local-audio-open>{{ t('voice_local_open') }}</button>
         <button type="button" class="button" data-copy-link="{{ url_for('character_voice', character=character, ui=ui, _anchor=anchor) }}">{{ t('voice_copy_link') }}</button>
         <button type="button" class="button" data-copy-rows='{{ comparison.rows|tojson }}'>{{ t('voice_copy_table') }}</button>
         <p role="status"></p>
@@ -113,6 +114,17 @@
     </li>
     {% endfor %}
   </ol>
+  <input id="local-voice-files" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.webm" multiple hidden>
+  <div id="local-voice-panel" class="voice-local-panel" hidden
+       data-invalid="{{ t('voice_local_invalid') }}" data-error="{{ t('voice_local_error') }}"
+       data-player="{{ t('voice_local_player') }}">
+    <p class="voice-description">{{ t('voice_local_privacy') }}</p>
+    <label hidden>{{ t('voice_local_select') }} <select></select></label>
+    <div data-local-audio-player></div>
+    <p data-local-audio-status role="status"></p>
+    <button type="button" class="button" data-local-audio-clear>{{ t('voice_local_clear') }}</button>
+  </div>
+  <p id="local-voice-feedback" class="voice-description" role="status"></p>
   {% else %}
   <p class="voice-description">{{ t('voice_search_empty') }}</p>
   {% endif %}
@@ -123,4 +135,5 @@
 {% endblock %}
 {% block scripts %}
 <script nonce="{{ csp_nonce }}" type="module" src="{{ asset('ui/voice-copy.mjs') }}"></script>
+<script nonce="{{ csp_nonce }}" type="module" src="{{ asset('ui/voice-local.mjs') }}"></script>
 {% endblock %}
