@@ -1,10 +1,13 @@
 """Fetch a pinned upstream snapshot before importing; failed fetch leaves active DB intact."""
 import argparse
+import shutil
+import tempfile
 from contextlib import closing
 import subprocess
 from pathlib import Path
 from core import connect, ingest
 from character_catalog import update_catalog
+from voice_catalog import build_voice_catalog
 
 p=argparse.ArgumentParser()
 p.add_argument('--checkout',default='data/upstream')
@@ -24,6 +27,15 @@ git('fetch','origin',a.ref,'--depth=1')
 revision=git('rev-parse','FETCH_HEAD')
 git('checkout','--detach',revision)
 update_catalog(root,revision,Path(__file__).parent/'characters.json')
+voice_root = Path(__file__).parent / 'generated/voices'
+voice_root.parent.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory(dir=voice_root.parent) as staging:
+    candidate = Path(staging) / 'voices'
+    summary = build_voice_catalog(root, revision, candidate)
+    if voice_root.exists():
+        shutil.rmtree(voice_root)
+    candidate.replace(voice_root)
+    print('Character voice catalog:', summary)
 Path(a.database).parent.mkdir(parents=True,exist_ok=True)
 with closing(connect(a.database,ephemeral=a.ephemeral)) as db:
     print(ingest(db,root,revision,'ArknightsAssets/ArknightsGamedata'), 'lines imported at',revision)

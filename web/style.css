@@ -251,3 +251,15 @@ html[data-theme=dark] mark.name-highlight.query-highlight{background:#315b50}
 }
 
 .search-form[data-references=true] .input-portrait{top:auto;bottom:7px}
+
+.voice-reference-link{font-size:12px;font-weight:600;color:var(--accent-deep);padding:4px 8px;border:1px solid var(--line);border-radius:8px;text-decoration:none;overflow-wrap:anywhere}
+.voice-reference-link:hover{text-decoration:underline}
+.character-voice .voice-records{list-style:none;padding:0;margin:24px 0 0}
+.voice-records li{border-top:1px solid var(--line);padding:15px 0}
+.voice-records h2{font-size:16px;margin:0 0 6px}
+.voice-records h3{font-size:14px;margin:14px 0 4px}
+.voice-records p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.voice-records details{margin-top:8px;font-size:14px}
+.voice-records summary{cursor:pointer;color:var(--accent-deep)}
+.voice-records code{overflow-wrap:anywhere}
+.character-voice .voice-description{font-size:14px;color:var(--muted)}

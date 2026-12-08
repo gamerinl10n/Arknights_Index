@@ -20,6 +20,7 @@ class DatasetTest(unittest.TestCase):
                 "characters.json",
                 "characters.source.json",
                 "generated/portraits/index.json",
+                "generated/voices/char_example.json",
             ):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -28,8 +29,14 @@ class DatasetTest(unittest.TestCase):
             pack(root, bundle)
             data = root / "generated/search.sqlite.gz"
             data.write_bytes(b"old")
+            voice = root / "generated/voices/char_example.json"
+            voice.write_bytes(b"old voice")
+            obsolete = voice.with_name("char_obsolete.json")
+            obsolete.write_bytes(b"old character")
             restore(bundle, root)
             self.assertEqual(data.read_bytes(), b"synthetic bundle member")
+            self.assertEqual(voice.read_bytes(), b"synthetic bundle member")
+            self.assertFalse(obsolete.exists())
             before = fingerprint(root)
             (root / "core.py").write_text("changed parser")
             self.assertNotEqual(fingerprint(root), before)
@@ -51,6 +58,7 @@ class DatasetTest(unittest.TestCase):
                 "characters.json",
                 "characters.source.json",
                 "generated/portraits/index.json",
+                "generated/voices/char_example.json",
             ]
             for extra, bad_hash in [(True, False), (False, True)]:
                 files = {name: hashlib.sha256(b"new").hexdigest() for name in names}
@@ -80,6 +88,7 @@ class DatasetTest(unittest.TestCase):
                 "characters.json",
                 "characters.source.json",
                 "generated/portraits/index.json",
+                "generated/voices/char_example.json",
             ):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -109,6 +118,7 @@ class DatasetTest(unittest.TestCase):
             "core.py",
             "catalog.py",
             "character_catalog.py",
+            "voice_catalog.py",
             "build.py",
             "build_portraits.py",
             "dataset.py",
