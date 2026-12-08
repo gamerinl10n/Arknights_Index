@@ -36,3 +36,24 @@ test('opens a character voice reference from an existing search', async ({page})
   await page.goBack();
   await expect(entry).toBeVisible();
 });
+
+test('filters voice lines across languages and clears the filter', async ({page}) => {
+  await page.goto('/characters/char_102_texas/voice?ui=ko');
+  const search = page.getByRole('searchbox', {name: '음성 대사에서 찾기'});
+  const records = page.locator('[data-voice-id]');
+  await expect(records.first()).toBeVisible();
+  const total = await records.count();
+  await search.fill('秘書任命');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/voice_q=/);
+  const source = page.locator('[data-voice-id="char_102_texas_CN_001"]');
+  await expect(source.getByRole('heading', {name: '日本語 · 秘書任命'})).toBeVisible();
+  expect(await records.count()).toBeLessThan(total);
+  await search.fill('no-matching-voice-745abc');
+  await search.press('Enter');
+  await expect(page.getByText('일치하는 음성 대사가 없습니다.')).toBeVisible();
+  await expect(records).toHaveCount(0);
+  await page.getByRole('link', {name: '조건 지우기'}).click();
+  await expect(records).toHaveCount(total);
+  await expect(search).toHaveValue('');
+});

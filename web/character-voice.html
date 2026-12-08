@@ -44,11 +44,23 @@
       {% endif %}
     </details>
   </div>
-  <h2 class="character-voice-heading">{{ t('character_voice') }}</h2>
+  <h2 id="voice-lines" class="character-voice-heading">{{ t('character_voice') }}</h2>
   {% if voice['items'] %}
   <p class="voice-description">{{ t('character_voice_description') }}</p>
+  <form class="voice-search" action="{{ url_for('character_voice', character=character, _anchor='voice-lines') }}" method="get" role="search">
+    <input type="hidden" name="ui" value="{{ ui }}">
+    <label for="voice-q">{{ t('voice_search_label') }}</label>
+    <div>
+      <input id="voice-q" type="search" name="voice_q" value="{{ voice_query }}" maxlength="120" aria-describedby="voice-search-hint">
+      <button type="submit" class="button">{{ t('search') }}</button>
+      {% if voice_query %}<a class="button" href="{{ url_for('character_voice', character=character, ui=ui, _anchor='voice-lines') }}">{{ t('voice_search_clear') }}</a>{% endif %}
+    </div>
+    <p id="voice-search-hint" class="voice-description">{{ t('voice_search_hint') }}</p>
+  </form>
+  {% if voice_query %}<p class="voice-description" data-voice-result-count="{{ voice_items|length }}">{{ t('voice_result_count', n=voice_items|length) }}</p>{% endif %}
+  {% if voice_items %}
   <ol class="voice-records">
-    {% for item in voice['items'] %}
+    {% for item in voice_items %}
     {% set primary = item.variants.get(voice_language) %}
     {% set source_record = primary or (item.variants.values()|first) %}
     <li data-voice-id="{{ item.id }}">
@@ -61,7 +73,7 @@
       <h2>{{ item.id }}</h2>
       <p class="voice-description">{{ t('character_voice_unavailable') }}</p>
       {% endif %}
-      <details>
+      <details{% if voice_query %} open{% endif %}>
         <summary>{{ t('character_voice_sources') }}</summary>
         {% for lang, record in item.variants.items() %}
         <div lang="{{ lang|replace('_', '-') }}">
@@ -77,6 +89,9 @@
     </li>
     {% endfor %}
   </ol>
+  {% else %}
+  <p class="voice-description">{{ t('voice_search_empty') }}</p>
+  {% endif %}
   {% else %}
   <p class="voice-description">{{ t('character_voice_unavailable') }}</p>
   {% endif %}
