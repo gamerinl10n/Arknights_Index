@@ -93,7 +93,8 @@ _ARCHIVE_CHARACTERS = frozenset(
 
 def archive_url(character):
     if character in _ARCHIVE_CHARACTERS:
-        return f"https://pseudomon.github.io/tlvr/operators/{character.split('_', 2)[2]}.html"
+        slug = character.split("_", 2)[2]
+        return f"https://pseudomon.github.io/tlvr/operators/{slug}"
     return None
 
 

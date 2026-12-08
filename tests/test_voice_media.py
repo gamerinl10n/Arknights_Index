@@ -108,11 +108,11 @@ class VoiceMediaTest(unittest.TestCase):
     def test_archive_requires_known_exact_character_id(self):
         self.assertEqual(
             archive_url("char_102_texas"),
-            "https://pseudomon.github.io/tlvr/operators/texas.html",
+            "https://pseudomon.github.io/tlvr/operators/texas",
         )
         self.assertEqual(
             archive_url("char_1028_texas2"),
-            "https://pseudomon.github.io/tlvr/operators/texas2.html",
+            "https://pseudomon.github.io/tlvr/operators/texas2",
         )
         self.assertIsNone(archive_url("char_9999_texas"))
         self.assertIsNone(archive_url("char_102_texas_ita"))
