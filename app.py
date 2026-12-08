@@ -271,6 +271,8 @@ def create_app(database=None, readonly=None, portrait_root=None, voice_root=None
             abort(404)
         voice = json.loads(path.read_text(encoding="utf-8"))
         ui = request.args.get("ui", "ko")
+        if ui not in UI_LANGS:
+            ui = "ko"
         language = next(
             (lang for lang in LANGUAGES if lang.startswith(ui + "_")), "ko_KR"
         )
@@ -285,6 +287,11 @@ def create_app(database=None, readonly=None, portrait_root=None, voice_root=None
             character=character,
             character_name=name,
             source_folders=LANGUAGES,
+            recording_labels={
+                key.removeprefix("recording_"): label
+                for key, label in STRINGS[ui].items()
+                if key.startswith("recording_")
+            },
         )
 
     @app.route("/api/search")

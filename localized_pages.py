@@ -457,12 +457,12 @@ for _lang in ("ko", "en", "ja", "zh"):
         COPY[_lang]["help"].insert(0, (tr(_lang, "reference_mode"), _text))
 
 for _lang, _text in {
-    "ko": "인물 이름으로 검색한 뒤 결과 제목에서 해당 인물의 음성 대사를 엽니다. 각 항목의 ‘다른 언어와 출처’에서 언어별 대사표와 원본 식별자를 대조할 수 있습니다.",
-    "en": "Search for a character and open their voice lines from the results heading. Expand ‘Other languages and sources’ to compare translations and check the original identifiers.",
-    "zh": "搜索角色后，从结果标题打开该角色的语音台词。展开‘其他语言和来源’可对照各语言台词并查看原始标识。",
-    "ja": "人物名で検索し、結果の見出しからその人物のボイス台詞を開きます。「他の言語と出典」を開くと、各言語の台詞と原文の識別子を確認できます。",
+    "ko": "인물 이름으로 검색한 뒤 결과 제목에서 인물 자료를 엽니다. 인물 프로필과 녹음 언어·성우를 확인하고, 음성 대사의 ‘다른 언어와 출처’에서 번역과 원본 식별자를 대조할 수 있습니다.",
+    "en": "Search for a character and open their reference from the results heading. Check their profile, recording languages and cast, then expand ‘Other languages and sources’ on a voice line to compare translations.",
+    "zh": "搜索角色后，从结果标题打开角色资料，查看角色档案、录音语言与配音演员。展开语音台词下的‘其他语言和来源’可对照各语言的文本并查看原始标识。",
+    "ja": "人物名で検索し、結果の見出しから人物資料を開きます。人物ファイルや収録言語と声優を確認できます。ボイス台詞の「他の言語と出典」では各言語の台詞と原文の識別子を確認できます。",
 }.items():
-    _title = tr(_lang, "character_voice")
+    _title = tr(_lang, "character_reference")
     if _lang == "ko":
         PAGES["help"]["sections"].append({"title": _title, "paragraphs": [_text]})
     else:

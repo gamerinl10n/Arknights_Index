@@ -119,6 +119,7 @@ class DatasetTest(unittest.TestCase):
             "catalog.py",
             "character_catalog.py",
             "voice_catalog.py",
+            "profile_metadata.py",
             "build.py",
             "build_portraits.py",
             "dataset.py",

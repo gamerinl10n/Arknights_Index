@@ -37,6 +37,9 @@ class VoiceCatalogTest(unittest.TestCase):
         path.write_text(
             json.dumps({"charWords": entries}, ensure_ascii=False), encoding="utf-8"
         )
+        path.with_name("handbook_info_table.json").write_text(
+            json.dumps({"handbookDict": {}}), encoding="utf-8"
+        )
 
     def row(self, text, *, line_id="shared", char_id="char_012_sample", index=2):
         return {
@@ -61,6 +64,49 @@ class VoiceCatalogTest(unittest.TestCase):
             ("en_US", "English"),
         ):
             self.write_table(language, {f"original_{language}": self.row(text)})
+
+    def test_bundle_keeps_profile_and_cast_by_exact_id_and_region(self):
+        self.set_up_tables()
+        voice_path = self.table_path("ko_KR")
+        voice = json.loads(voice_path.read_text(encoding="utf-8"))
+        voice["voiceLangDict"] = {
+            "char_012_sample": {
+                "charId": "char_012_sample",
+                "wordkeys": ["char_012_sample"],
+                "dict": {
+                    "JP": {
+                        "voiceLangType": "JP",
+                        "wordkey": "char_012_sample",
+                        "cvName": ["Example actor"],
+                    },
+                },
+            },
+        }
+        voice_path.write_text(json.dumps(voice), encoding="utf-8")
+        handbook = {
+            "handbookDict": {
+                "char_012_sample": {
+                    "charID": "char_012_sample",
+                    "storyTextAudio": [
+                        {
+                            "storyTitle": "Profile",
+                            "stories": [{"storyText": "Example description"}],
+                        },
+                    ],
+                },
+            },
+        }
+        voice_path.with_name("handbook_info_table.json").write_text(
+            json.dumps(handbook), encoding="utf-8"
+        )
+        build_voice_catalog(self.root, REVISION, self.output)
+        record = json.loads(
+            (self.output / "char_012_sample.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(set(record["recordings"]), {"ko_KR"})
+        self.assertEqual(record["recordings"]["ko_KR"][0]["language"], "JP")
+        self.assertEqual(set(record["profile"]), {"ko_KR"})
+        self.assertEqual(record["profile"]["ko_KR"][0]["title"], "Profile")
 
     def test_groups_exact_identities_and_preserves_localized_source_data(self):
         self.set_up_tables()

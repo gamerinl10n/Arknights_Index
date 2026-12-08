@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from languages import LANGUAGES
+from profile_metadata import profile_records, recording_credits
 
 
 def unique_object(pairs):
@@ -15,6 +16,17 @@ def unique_object(pairs):
             raise ValueError(f"Duplicate JSON key {key!r}")
         result[key] = value
     return result
+
+
+def read_source_table(root, revision, path):
+    try:
+        raw = subprocess.check_output(
+            ["git", "-C", str(root), "show", f"{revision}:{path}"],
+            encoding="utf-8-sig",
+        )
+        return json.loads(raw, object_pairs_hook=unique_object)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        raise ValueError(f"Cannot read character source table {path}: {exc}") from exc
 
 
 def build_voice_catalog(root: Path, revision: str, output: Path) -> dict:
@@ -31,16 +43,15 @@ def build_voice_catalog(root: Path, revision: str, output: Path) -> dict:
     characters = {}
     identities = {}
     counts = {}
+    credits = {}
+    profiles = {}
     for language, region in LANGUAGES.items():
         path = f"{region}/gamedata/excel/charword_table.json"
-        try:
-            raw = subprocess.check_output(
-                ["git", "-C", str(root), "show", f"{revision}:{path}"],
-                encoding="utf-8-sig",
-            )
-            table = json.loads(raw, object_pairs_hook=unique_object)
-        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
-            raise ValueError(f"Cannot read voice table {path}: {exc}") from exc
+        table = read_source_table(root, revision, path)
+        credits[language] = recording_credits(table)
+        handbook = f"{region}/gamedata/excel/handbook_info_table.json"
+        handbook_table = read_source_table(root, revision, handbook)
+        profiles[language] = profile_records(handbook_table)
         records = table.get("charWords") if isinstance(table, dict) else None
         if not isinstance(records, dict) or not records:
             raise ValueError(f"Missing or empty charWords in {path}")
@@ -107,7 +118,13 @@ def build_voice_catalog(root: Path, revision: str, output: Path) -> dict:
         }
 
     output.mkdir(parents=True, exist_ok=True)
-    for char_id, entries in sorted(characters.items()):
+    character_ids = set(characters)
+    for table in profiles.values():
+        character_ids.update(table)
+    for table in credits.values():
+        character_ids.update(table)
+    for char_id in sorted(character_ids):
+        entries = characters.get(char_id, {})
         items = [
             {"id": line_id, "variants": variants}
             for line_id, variants in entries.items()
@@ -118,7 +135,18 @@ def build_voice_catalog(root: Path, revision: str, output: Path) -> dict:
                 item["id"],
             )
         )
-        payload = {"revision": revision, "items": items}
+        payload = {
+            "revision": revision,
+            "items": items,
+            "profile": {
+                lang: rows[char_id]
+                for lang, rows in profiles.items()
+                if char_id in rows
+            },
+            "recordings": {
+                lang: rows[char_id] for lang, rows in credits.items() if char_id in rows
+            },
+        }
         (output / f"{char_id}.json").write_text(
             json.dumps(
                 payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True
@@ -127,7 +155,9 @@ def build_voice_catalog(root: Path, revision: str, output: Path) -> dict:
             encoding="utf-8",
         )
     return {
-        "characters": len(characters),
+        "characters": len(character_ids),
+        "profiles": {lang: len(rows) for lang, rows in profiles.items()},
+        "recordings": {lang: len(rows) for lang, rows in credits.items()},
         "items": sum(len(entries) for entries in characters.values()),
         "languages": counts,
     }

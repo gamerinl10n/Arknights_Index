@@ -50,7 +50,7 @@ export function setResultTitle(text, participants = {}, search = {}) {
     linked.add(url);
     const link = el(
       "a",
-      t("character_voice_link", { name: search[key] }),
+      t("character_reference_link", { name: search[key] }),
       "voice-reference-link",
     );
     link.href = `${url}?${new URLSearchParams({ ui: window.ASI.ui })}`;
