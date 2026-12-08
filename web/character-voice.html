@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% block content %}
-<article class="document character-voice">
+<article class="document character-voice" data-copy-success="{{ t('voice_copy_success') }}" data-copy-manual="{{ t('voice_copy_manual') }}">
   <a class="back-link" href="{{ url_for('home', ui=ui, speaker=character, lang=voice_language) }}">← {{ t('back') }}</a>
   <h1>{{ character_name }} · {{ t('character_reference') }}</h1>
   {% set folder = source_folders[voice_language] %}
@@ -63,7 +63,8 @@
     {% for item in voice_items %}
     {% set primary = item.variants.get(voice_language) %}
     {% set source_record = primary or (item.variants.values()|first) %}
-    <li data-voice-id="{{ item.id }}">
+    {% set anchor = 'voice-' ~ item.id %}
+    <li id="{{ anchor }}" data-voice-id="{{ item.id }}">
       {% if source_record.word_key and source_record.word_key != character %}<p class="voice-description"><code>{{ source_record.word_key }}</code></p>{% endif %}
       {% if primary %}
       <h2>{{ primary.title or item.id }}</h2>
@@ -73,6 +74,17 @@
       <h2>{{ item.id }}</h2>
       <p class="voice-description">{{ t('character_voice_unavailable') }}</p>
       {% endif %}
+      {% set comparison = namespace(rows=[]) %}
+      {% for lang in ('ko_KR', 'zh_CN', 'ja_JP', 'en_US') %}
+        {% set record = item.variants.get(lang, {}) %}
+        {% set comparison.rows = comparison.rows + [[lang, record.title or '', record.text or '', record.lock_description or '', record.source_key or '', record.word_key or '', voice.revision]] %}
+      {% endfor %}
+      <div class="voice-copy-actions" hidden>
+        <button type="button" class="button" data-copy-link="{{ url_for('character_voice', character=character, ui=ui, _anchor=anchor) }}">{{ t('voice_copy_link') }}</button>
+        <button type="button" class="button" data-copy-rows='{{ comparison.rows|tojson }}'>{{ t('voice_copy_table') }}</button>
+        <p role="status"></p>
+        <textarea readonly hidden aria-label="{{ t('voice_copy_manual') }}"></textarea>
+      </div>
       <details{% if voice_query %} open{% endif %}>
         <summary>{{ t('character_voice_sources') }}</summary>
         {% for lang, record in item.variants.items() %}
@@ -96,4 +108,7 @@
   <p class="voice-description">{{ t('character_voice_unavailable') }}</p>
   {% endif %}
 </article>
+{% endblock %}
+{% block scripts %}
+<script nonce="{{ csp_nonce }}" type="module" src="{{ asset('ui/voice-copy.mjs') }}"></script>
 {% endblock %}
