@@ -30,6 +30,7 @@ from search_service import SearchService
 from translation_alignment import attach_comparisons, TARGET_LANGS
 from multilingual_search import search_all, variants
 from discovery import ROBOTS_TXT, canonical_url, sitemap_xml
+from voice_filters import filter_voice_lines
 
 ROOT = Path(__file__).resolve().parent
 
@@ -101,7 +102,7 @@ def create_app(database=None, readonly=None, portrait_root=None, voice_root=None
             adsense_content_page=request.endpoint == "document"
             and request.view_args.get("page") == "help",
             ui=ui,
-            t=lambda key: tr(ui, key),
+            t=lambda key, **values: tr(ui, key, **values),
             ui_languages=UI_LANGS,
             corpus_languages={
                 "ko_KR": "한국어",
@@ -270,6 +271,10 @@ def create_app(database=None, readonly=None, portrait_root=None, voice_root=None
         if path is None:
             abort(404)
         voice = json.loads(path.read_text(encoding="utf-8"))
+        voice_query = request.args.get("voice_q", "").strip()
+        if len(voice_query) > 120:
+            abort(400)
+        voice_items = filter_voice_lines(voice["items"], voice_query)
         ui = request.args.get("ui", "ko")
         if ui not in UI_LANGS:
             ui = "ko"
@@ -283,6 +288,8 @@ def create_app(database=None, readonly=None, portrait_root=None, voice_root=None
         return render_template(
             "character-voice.html",
             voice=voice,
+            voice_query=voice_query,
+            voice_items=voice_items,
             voice_language=language,
             character=character,
             character_name=name,

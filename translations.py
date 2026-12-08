@@ -155,3 +155,11 @@ for code, labels in {
 }.items():
     for lang, label in zip(("ko", "en", "zh", "ja"), labels, strict=True):
         STRINGS[lang][f"recording_{code}"] = label
+
+for lang, values in {
+    "ko": ("음성 대사에서 찾기", "조건 지우기", "네 언어의 제목·본문, 해금 안내, 원본 ID에서 찾습니다.", "검색 결과 {n}건", "일치하는 음성 대사가 없습니다."),
+    "en": ("Find within voice lines", "Clear filter", "Search titles, text, unlock notes and source IDs across all four languages.", "{n} matching lines", "No matching voice lines."),
+    "zh": ("在语音台词中查找", "清除筛选", "可检索四种语言的标题、正文、解锁说明和原始 ID。", "找到 {n} 条台词", "没有匹配的语音台词。"),
+    "ja": ("ボイス台詞内を検索", "絞り込みを解除", "4言語のタイトル・本文・解放条件の説明・原文IDから検索できます。", "該当 {n} 件", "該当するボイス台詞はありません。"),
+}.items():
+    STRINGS[lang].update(zip(("voice_search_label", "voice_search_clear", "voice_search_hint", "voice_result_count", "voice_search_empty"), values, strict=True))
