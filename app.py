@@ -170,9 +170,8 @@ def create_app(
             "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
         )
         if request.endpoint == "character_voice" and voice_media.stream_origin:
-            response.headers["Content-Security-Policy"] += (
-                f"; media-src 'self' {voice_media.stream_origin}"
-            )
+            media_source = f"; media-src 'self' {voice_media.stream_origin}"
+            response.headers["Content-Security-Policy"] += media_source
             response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
