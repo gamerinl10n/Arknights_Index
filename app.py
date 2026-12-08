@@ -37,7 +37,11 @@ ROOT = Path(__file__).resolve().parent
 
 
 def create_app(
-    database=None, readonly=None, portrait_root=None, voice_root=None, voice_media_root=None
+    database=None,
+    readonly=None,
+    portrait_root=None,
+    voice_root=None,
+    voice_media_root=None,
 ):
     app = Flask(__name__, static_folder=None, template_folder=str(ROOT / "web"))
     app.config["MAX_CONTENT_LENGTH"] = 16384
