@@ -279,3 +279,9 @@ html[data-theme=dark] mark.name-highlight.query-highlight{background:#315b50}
 .voice-search>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .voice-search input{flex:1 1 16rem;min-width:0}
 .voice-search p{margin:6px 0}
+
+.voice-records li[id]{scroll-margin-top:16px}
+.voice-records li:target{border-top-color:var(--accent-deep);background:var(--accent-soft)}
+.voice-copy-actions:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.voice-copy-actions textarea{flex-basis:100%;min-width:0}
+.voice-copy-actions [role=status]{font-size:14px;color:var(--muted)}
