@@ -171,3 +171,27 @@ for lang, values in {
     "ja": ("台詞リンクをコピー", "対照表をコピー", "コピーしました。", "選択された内容を手動でコピーしてください。"),
 }.items():
     STRINGS[lang].update(zip(("voice_copy_link", "voice_copy_table", "voice_copy_success", "voice_copy_manual"), values, strict=True))
+
+for lang, label in {
+    "ko": "TLVR 음성 아카이브 열기",
+    "en": "Open TLVR voice archive",
+    "zh": "打开 TLVR 语音档案",
+    "ja": "TLVRボイスアーカイブを開く",
+}.items():
+    STRINGS[lang]["voice_archive_link"] = label
+
+for lang, label in {
+    "ko": "PRTS에서 듣기",
+    "en": "Listen on PRTS",
+    "zh": "在 PRTS 收听",
+    "ja": "PRTSで聴く",
+}.items():
+    STRINGS[lang]["prts_voice_link"] = label
+
+for lang, values in {
+    "ko": ("내 음원 열기", "이 대사에 놓고 비교할 파일을 선택하세요. 파일은 브라우저에서만 열립니다.", "비교할 파일", "음원 닫기", "내 음원 재생", "지원되는 음원 파일을 선택하세요.", "이 파일을 재생할 수 없습니다."),
+    "en": ("Open my audio", "Use your files to compare this line. They stay in your browser.", "Recording to compare", "Close audio", "Play my audio", "Choose a supported audio file.", "This file could not be played."),
+    "zh": ("打开本地音频", "请选择要与这句台词对照的文件。文件仅在浏览器中打开。", "对照文件", "关闭音频", "播放本地音频", "请选择受支持的音频文件。", "无法播放此文件。"),
+    "ja": ("ローカル音声を開く", "この台詞と照合するファイルを選択してください。ファイルはブラウザー内で開きます。", "照合するファイル", "音声を閉じる", "ローカル音声を再生", "対応する音声ファイルを選択してください。", "このファイルを再生できません。"),
+}.items():
+    STRINGS[lang].update(zip(("voice_local_open", "voice_local_privacy", "voice_local_select", "voice_local_clear", "voice_local_player", "voice_local_invalid", "voice_local_error"), values, strict=True))

@@ -31,11 +31,18 @@ from translation_alignment import attach_comparisons, TARGET_LANGS
 from multilingual_search import search_all, variants
 from discovery import ROBOTS_TXT, canonical_url, sitemap_xml
 from voice_filters import filter_voice_lines
+from voice_media import VoiceMedia, archive_url, prts_url
 
 ROOT = Path(__file__).resolve().parent
 
 
-def create_app(database=None, readonly=None, portrait_root=None, voice_root=None):
+def create_app(
+    database=None,
+    readonly=None,
+    portrait_root=None,
+    voice_root=None,
+    voice_media_root=None,
+):
     app = Flask(__name__, static_folder=None, template_folder=str(ROOT / "web"))
     app.config["MAX_CONTENT_LENGTH"] = 16384
     readonly = bool(os.environ.get("VERCEL")) if readonly is None else readonly
@@ -49,6 +56,11 @@ def create_app(database=None, readonly=None, portrait_root=None, voice_root=None
     service = SearchService(database, readonly, portrait_root)
     open_db = service.open_db
     voice_root = Path(voice_root or ROOT / "generated/voices")
+    voice_media = VoiceMedia(
+        voice_media_root or os.environ.get("ASI_VOICE_MEDIA_ROOT"),
+        stream_origin=os.environ.get("ASI_VOICE_STREAM_ORIGIN"),
+        stream_manifest=os.environ.get("ASI_VOICE_STREAM_MANIFEST"),
+    )
 
     def voice_file(character):
         if character and re.fullmatch(r"char_[A-Za-z0-9_]+", character):
@@ -157,6 +169,12 @@ def create_app(database=None, readonly=None, portrait_root=None, voice_root=None
             "frame-src https:; style-src 'self' 'unsafe-inline'; "
             "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
         )
+        if request.endpoint == "character_voice":
+            media_source = "; media-src 'self'"
+            if voice_media.stream_origin:
+                media_source += " " + voice_media.stream_origin
+                response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["Content-Security-Policy"] += media_source + " blob:"
         return response
 
     @app.errorhandler(ValueError)
@@ -265,6 +283,13 @@ def create_app(database=None, readonly=None, portrait_root=None, voice_root=None
             bilingual_document=True,
         )
 
+    @app.route("/voice-media/<filename>")
+    def voice_media_file(filename):
+        path = voice_media.files.get(filename)
+        if path is None or not path.is_file():
+            abort(404)
+        return send_file(path, conditional=True, max_age=0)
+
     @app.route("/characters/<character>/voice")
     def character_voice(character):
         path = voice_file(character)
@@ -290,6 +315,10 @@ def create_app(database=None, readonly=None, portrait_root=None, voice_root=None
             voice=voice,
             voice_query=voice_query,
             voice_items=voice_items,
+            voice_clips=voice_media.for_character(character, voice["revision"]),
+            voice_stream_origin=voice_media.stream_origin,
+            voice_archive_url=archive_url(character),
+            prts_voice_url=prts_url(character),
             voice_language=language,
             character=character,
             character_name=name,

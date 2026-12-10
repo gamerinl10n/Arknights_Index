@@ -1,6 +1,12 @@
 const {test, expect} = require('@playwright/test');
+const {execFileSync} = require('node:child_process');
 
-test('opens a character voice reference from an existing search', async ({page}) => {
+test('opens a character voice reference from an existing search', async ({page}, testInfo) => {
+  if (testInfo.project.name === 'desktop') {
+    const audit = JSON.parse(execFileSync('python', ['voice_inventory.py'], {encoding: 'utf8'}));
+    expect(audit.expected_recordings).toBeGreaterThan(0);
+    console.log('Voice inventory:', JSON.stringify(audit));
+  }
   const parameters = new URLSearchParams({ui: 'ko', lang: 'ko_KR', speaker: '텍사스'});
   await page.goto('/?' + parameters);
   const entry = page.getByRole('link', {name: '텍사스 인물 자료'});
@@ -8,6 +14,12 @@ test('opens a character voice reference from an existing search', async ({page})
   await entry.click();
   await expect(page).toHaveURL(/\/characters\/char_102_texas\/voice\?ui=ko$/);
   await expect(page.getByRole('heading', {name: '텍사스 · 인물 자료'})).toBeVisible();
+  await expect(page.getByRole('link', {name: 'PRTS에서 듣기'})).toHaveAttribute(
+    'href', `https://prts.wiki/w/${encodeURIComponent('德克萨斯')}/${encodeURIComponent('语音记录')}`,
+  );
+  await expect(page.getByRole('link', {name: 'TLVR 음성 아카이브 열기'})).toHaveAttribute(
+    'href', 'https://pseudomon.github.io/tlvr/operators/texas',
+  );
   const credits = page.locator('#recording-credits');
   await credits.getByText('녹음 언어와 성우', {exact: true}).click();
   const japanese = credits.locator('[data-recording-language="JP"] dt span').first();

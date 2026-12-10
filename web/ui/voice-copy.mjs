@@ -27,7 +27,7 @@ if (voicePage) {
     const manual = actions.querySelector("textarea");
     actions.hidden = false;
     actions.addEventListener("click", async (event) => {
-      const button = event.target.closest("button");
+      const button = event.target.closest("[data-copy-link], [data-copy-rows]");
       if (!button) return;
       const value = button.hasAttribute("data-copy-link")
         ? new URL(button.dataset.copyLink, location.origin).href

@@ -314,3 +314,69 @@ API 예: `/api/search?target=아미야&mention_mode=reference_candidates&details
 새 연결을 추가할 때 고정 원본을 읽고 해당 발화와 장면·초상화 근거를 확인한 뒤 `reference-links.json`에 target_id,lang,path,revision,source,ordinal,line_hash,expression,anchor_ordinal,anchor_hash,evidence를 기록한다. 이름이나 가까운 발화만으로 source_checked로 올리지 않는다. 이름 충돌이나 장면의 대상이 불확실하면 후보로 남긴다. `python scripts/verify_reference_links.py data/upstream`로 원본 revision·발화 해시·초상화 명령을 검증한다. 이 검사는 의미 해석의 인간 검토를 대신하지 않는다. 덤프·DB는 커밋하지 않는다. JSON은 실행 패키지 includeFiles에만 포함되며 데이터 묶음 재발행을 유발하지 않는다.
 
 검사: `python -m unittest discover -s tests -v`, `npm test`, 문법/포맷 검사 및 `npx playwright test tests/browser/references.spec.cjs tests/browser/mentions.spec.cjs tests/browser/update-banner.spec.cjs`. 실제 데이터 검증은 합성 테스트와 구분하고 로컬 시간만 기록한다.
+
+## 캐릭터 녹음 재생
+
+인물 자료는 검증한 기본 캐릭터 ID에 한해 TLVR의 해당 페이지로 연결합니다. 목록은
+[PseudoMon/tlvr의 고정 커밋](https://github.com/PseudoMon/tlvr/tree/0c6baa53a232366dc298a8c3f657dbb34812c7d6)의
+`data/charlist.json`을 실제 게시 페이지와 대조했습니다. 외부 페이지의 녹음 범위와 갱신 시점은 아카이브에 따릅니다.
+
+직접 재생할 권한이 있는 소장 음원은 운영자가 웹 서버에 별도로 탑재하고
+`ASI_VOICE_MEDIA_ROOT`를 그 절대 경로로 지정합니다. 기존 Vercel 데이터 번들에는 음원을 포함하지 않습니다.
+아래는 `manifest.json` 형식 예시입니다. 실제 음원이나 실제 데이터 리비전을 뜻하지 않습니다.
+
+```json
+{
+  "revision": "0123456789abcdef0123456789abcdef01234567",
+  "characters": {
+    "char_102_texas": {
+      "char_102_texas_CN_001": {
+        "JP": "example-texas-jp.ogg"
+      }
+    }
+  }
+}
+```
+
+`revision`은 현재 대사 카탈로그 원본 SHA, 두 번째 키는 정확한 대사 ID, 세 번째는 녹음 언어·세트 코드입니다.
+텍스트 언어로 녹음 언어를 추정하지 않습니다. 파일이 빠지거나 카탈로그 버전이 다르면 해당 플레이어를 표시하지 않습니다.
+카탈로그 갱신 때는 새 원본 버전에 맞춰 대응 확인을 다시 수행하세요. 앱은 등록된 파일만 요청 범위로 제공하며 음원 다운로드나 외부 음원 핫링크를 자동화하지 않습니다.
+
+### 음원 등록 범위 점검
+
+```sh
+python voice_inventory.py --voice-root generated/voices
+python voice_inventory.py --voice-root generated/voices --media-root /path/to/media --details
+```
+
+같은 지역 자료의 대사 `word_key`와 녹음 세트 `word_key`를 정확히 대조합니다.
+등록됨과 실제 파일 존재를 구별하고, 다른 리비전의 등록과 대응이 확인되지 않은 등록은 따로 집계합니다.
+정확하게 대응되는 녹음 세트를 찾지 못한 대사는 별도 집계합니다. 이 숫자가 게임 전체 음원의 개수나 재생 가능 범위를 뜻하지 않습니다.
+검사는 파일 존재를 확인하며 음원의 디코딩이나 공개 재생 허가를 판정하지 않습니다.
+PRTS 바로가기는 공개 음성 기록 페이지를 직접 확인한 캐릭터 ID를 기준으로 표시합니다.
+
+### 외부에서 제공하는 음원의 브라우저 재생
+
+공개 재생에 사용할 수 있는 음원을 HTTPS 서버에 호스팅하는 경우에는
+`ASI_VOICE_STREAM_ORIGIN`을 경로 없는 HTTPS 오리진으로,
+`ASI_VOICE_STREAM_MANIFEST`를 위와 같은 구조의 JSON 문자열로 설정합니다.
+이 모드의 파일명에는 `clips/example-texas-jp.ogg`처럼 해당 호스트 안의 상대 경로를 넣을 수 있습니다.
+로컬 파일 모드와 동시에 설정하지 않습니다. 사용자 브라우저가 미디어 서버에 직접 접속하므로
+원본 호스트는 인덱스 페이지에서 재생할 수 있어야 하고, 공개 요청에 맞는 응답 헤더를 제공해야 합니다.
+인덱스는 음원을 프록시하거나 내려받지 않습니다. 파일명 및 주소에는 인증정보를 넣지 않습니다.
+
+배포 환경 변수 크기 한도에 맞는 파일럿 용도입니다. 전체 목록 배포는 대용량 버전 고정 목록 공급 경로를
+별도로 마련해야 합니다. 목록은 다음 명령으로 사전 점검할 수 있습니다.
+
+```sh
+python voice_inventory.py --stream-origin https://audio.example.com --stream-manifest manifest.json
+```
+
+`stream_configured`는 목록에 등록했다는 뜻입니다. 스트림 응답이나 디코딩은 브라우저에서 실제 재생해 확인합니다.
+
+### 로컬 음원 대조
+
+대사별 **내 음원 열기**에서 한 파일이나 여러 파일을 선택합니다. 여러 파일을 선택하면
+같은 줄에서 파일을 전환해 비교할 수 있습니다. 녹음 언어나 대사 대응은 파일 이름으로 추정하지 않습니다.
+파일은 브라우저의 객체 URL로만 재생합니다. 서버에 전송하거나 검색·공유 주소에 포함하지 않습니다.
+다른 줄에 파일을 열거나 화면을 떠나면 기존 플레이어와 객체 URL을 정리합니다.
