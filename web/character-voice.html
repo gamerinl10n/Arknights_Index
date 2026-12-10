@@ -44,6 +44,12 @@
       {% endif %}
     </details>
   </div>
+  {% if prts_voice_url %}
+  <p><a href="{{ prts_voice_url }}" rel="external">{{ t('prts_voice_link') }}</a></p>
+  {% endif %}
+  {% if voice_archive_url %}
+  <p><a href="{{ voice_archive_url }}" rel="external">{{ t('voice_archive_link') }}</a></p>
+  {% endif %}
   <h2 id="voice-lines" class="character-voice-heading">{{ t('character_voice') }}</h2>
   {% if voice['items'] %}
   <p class="voice-description">{{ t('character_voice_description') }}</p>
@@ -74,12 +80,19 @@
       <h2>{{ item.id }}</h2>
       <p class="voice-description">{{ t('character_voice_unavailable') }}</p>
       {% endif %}
+      {% for recording, filename in voice_clips.get(item.id, {}).items() %}
+      <div class="voice-playback">
+        <p id="{{ anchor }}-recording-{{ recording }}">{{ recording_labels.get(recording, recording) }}</p>
+        <audio controls preload="none" aria-labelledby="{{ anchor }}-recording-{{ recording }}" src="{{ voice_stream_origin ~ '/' ~ filename if voice_stream_origin else url_for('voice_media_file', filename=filename) }}"></audio>
+      </div>
+      {% endfor %}
       {% set comparison = namespace(rows=[]) %}
       {% for lang in ('ko_KR', 'zh_CN', 'ja_JP', 'en_US') %}
         {% set record = item.variants.get(lang, {}) %}
         {% set comparison.rows = comparison.rows + [[lang, record.title or '', record.text or '', record.lock_description or '', record.source_key or '', record.word_key or '', voice.revision]] %}
       {% endfor %}
       <div class="voice-copy-actions" hidden>
+        <button type="button" class="button" data-local-audio-open>{{ t('voice_local_open') }}</button>
         <button type="button" class="button" data-copy-link="{{ url_for('character_voice', character=character, ui=ui, _anchor=anchor) }}">{{ t('voice_copy_link') }}</button>
         <button type="button" class="button" data-copy-rows='{{ comparison.rows|tojson }}'>{{ t('voice_copy_table') }}</button>
         <p role="status"></p>
@@ -101,6 +114,17 @@
     </li>
     {% endfor %}
   </ol>
+  <input id="local-voice-files" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.webm" multiple hidden>
+  <div id="local-voice-panel" class="voice-local-panel" hidden
+       data-invalid="{{ t('voice_local_invalid') }}" data-error="{{ t('voice_local_error') }}"
+       data-player="{{ t('voice_local_player') }}">
+    <p class="voice-description">{{ t('voice_local_privacy') }}</p>
+    <label hidden>{{ t('voice_local_select') }} <select></select></label>
+    <div data-local-audio-player></div>
+    <p data-local-audio-status role="status"></p>
+    <button type="button" class="button" data-local-audio-clear>{{ t('voice_local_clear') }}</button>
+  </div>
+  <p id="local-voice-feedback" class="voice-description" role="status"></p>
   {% else %}
   <p class="voice-description">{{ t('voice_search_empty') }}</p>
   {% endif %}
@@ -111,4 +135,5 @@
 {% endblock %}
 {% block scripts %}
 <script nonce="{{ csp_nonce }}" type="module" src="{{ asset('ui/voice-copy.mjs') }}"></script>
+<script nonce="{{ csp_nonce }}" type="module" src="{{ asset('ui/voice-local.mjs') }}"></script>
 {% endblock %}
