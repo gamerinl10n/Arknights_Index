@@ -2,10 +2,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from urllib.parse import unquote
 import wave
 
 from app import create_app
-from voice_media import archive_url
+from voice_media import archive_url, prts_url
 
 
 REVISION = "a" * 40
@@ -76,6 +77,22 @@ class VoiceMediaTest(unittest.TestCase):
             voice_root=self.voices,
             voice_media_root=self.media,
         ).test_client()
+
+    def test_prts_pages_use_a_verified_exact_character_id(self):
+        examples = {
+            "char_285_medic2": "Lancet-2",
+            "char_291_aglina": "安洁莉娜",
+            "char_002_amiya": "阿米娅",
+            "char_1001_amiya2": "阿米娅(近卫)",
+            "char_1037_amiya3": "阿米娅(医疗)",
+        }
+        for character, title in examples.items():
+            with self.subTest(character=character):
+                self.assertEqual(
+                    unquote(prts_url(character)), f"https://prts.wiki/w/{title}/语音记录"
+                )
+        self.assertIsNone(prts_url("char_002_amiya_ITA"))
+        self.assertIsNone(prts_url("unknown"))
 
     def test_exact_line_has_audio_but_alternate_does_not(self):
         client = self.client()
