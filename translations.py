@@ -163,3 +163,11 @@ for lang, values in {
     "ja": ("ボイス台詞内を検索", "絞り込みを解除", "4言語のタイトル・本文・解放条件の説明・原文IDから検索できます。", "該当 {n} 件", "該当するボイス台詞はありません。"),
 }.items():
     STRINGS[lang].update(zip(("voice_search_label", "voice_search_clear", "voice_search_hint", "voice_result_count", "voice_search_empty"), values, strict=True))
+
+for lang, values in {
+    "ko": ("대사 링크 복사", "비교표 복사", "복사했어요.", "선택된 내용을 직접 복사하세요."),
+    "en": ("Copy voice-line link", "Copy comparison table", "Copied.", "Copy the selected text manually."),
+    "zh": ("复制台词链接", "复制对照表", "已复制。", "请手动复制选中的内容。"),
+    "ja": ("台詞リンクをコピー", "対照表をコピー", "コピーしました。", "選択された内容を手動でコピーしてください。"),
+}.items():
+    STRINGS[lang].update(zip(("voice_copy_link", "voice_copy_table", "voice_copy_success", "voice_copy_manual"), values, strict=True))

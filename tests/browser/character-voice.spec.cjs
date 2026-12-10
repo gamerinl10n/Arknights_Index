@@ -57,3 +57,30 @@ test('filters voice lines across languages and clears the filter', async ({page}
   await expect(records).toHaveCount(total);
   await expect(search).toHaveValue('');
 });
+
+test('copies an individual voice link and a four-language comparison', async ({page, context}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const path = '/characters/char_102_texas/voice';
+  const id = 'char_102_texas_CN_001';
+  await page.goto(`${path}?ui=ko&voice_q=${encodeURIComponent('秘書任命')}`);
+  const record = page.locator(`[data-voice-id="${id}"]`);
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  const share = new URL(`${path}?ui=ko#voice-${id}`, page.url()).href;
+  await record.getByRole('button', {name: '대사 링크 복사'}).click();
+  await expect.poll(clipboard).toBe(share);
+  await expect(record.getByRole('status')).toHaveText('복사했어요.');
+  await page.goto(share);
+  await expect(record).toBeInViewport();
+  await expect(record.getByRole('heading', {name: '日本語 · 秘書任命'})).toBeVisible();
+  await record.getByRole('button', {name: '비교표 복사'}).click();
+  await expect.poll(clipboard).toContain('秘書任命');
+  const tsv = await clipboard();
+  expect(tsv.split(/\r?\n/, 1)[0]).toBe(
+    ['Language', 'Title', 'Text', 'Unlock condition', 'Source ID', 'Recording set', 'Source revision'].join('\t'),
+  );
+  expect([...tsv.matchAll(/^(ko_KR|zh_CN|ja_JP|en_US)\t/gm)].map((match) => match[1])).toEqual([
+    'ko_KR', 'zh_CN', 'ja_JP', 'en_US',
+  ]);
+  expect(tsv).toContain(`\t${id}\t`);
+  expect(tsv).toMatch(/\t[0-9a-f]{40}(?:\r?\n|$)/);
+});
