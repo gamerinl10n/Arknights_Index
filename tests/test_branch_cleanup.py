@@ -8,6 +8,7 @@ class CleanupTest(unittest.TestCase):
             "action": "closed",
             "pull_request": {
                 "merged": True,
+                "base": {"ref": "master", "repo": {"default_branch": "master"}},
                 "head": {
                     "ref": "work",
                     "sha": "a",
@@ -16,8 +17,13 @@ class CleanupTest(unittest.TestCase):
             },
         }
         self.assertEqual(
-            candidates("pull_request", event, "owner/repo"), [("work", "a")]
+            candidates("pull_request", event, "owner/repo"), [("work", "a", True)]
         )
+        event["pull_request"]["base"]["ref"] = "feature"
+        self.assertEqual(
+            candidates("pull_request", event, "owner/repo"), [("work", "a", False)]
+        )
+        event["pull_request"]["base"]["ref"] = "master"
         self.assertEqual(candidates("pull_request", event, "other/repo"), [])
         event["pull_request"]["merged"] = False
         self.assertEqual(candidates("pull_request", event, "owner/repo"), [])
@@ -30,6 +36,7 @@ class CleanupTest(unittest.TestCase):
         ref="a",
         branch="work",
         default="master",
+        merged_pull_request=False,
     ):
         calls = []
         deleted = False
@@ -48,7 +55,10 @@ class CleanupTest(unittest.TestCase):
                 return {"status": status}
             return None if deleted else {"object": {"sha": ref}}
 
-        return cleanup(api, "owner/repo", branch, "a", default), calls
+        return (
+            cleanup(api, "owner/repo", branch, "a", default, merged_pull_request),
+            calls,
+        )
 
     def test_deletes_only_unchanged_contained_ref(self):
         result, calls = self.run_cleanup()
@@ -69,6 +79,19 @@ class CleanupTest(unittest.TestCase):
                 _, calls = self.run_cleanup(**options)
                 self.assertFalse(any(method == "DELETE" for method, _ in calls))
 
+    def test_squash_or_rebase_merged_pull_request_ref_is_deleted(self):
+        # A squash or rebase merge leaves the head outside master's history.
+        for status in ("diverged", "behind"):
+            with self.subTest(status=status):
+                result, _ = self.run_cleanup(status=status, merged_pull_request=True)
+                self.assertEqual(result, "deleted merged branch")
+
+    def test_merged_pull_request_ref_with_new_commits_survives(self):
+        for options in ({"sha": "new"}, {"ref": "new"}, {"protected": True}):
+            with self.subTest(options=options):
+                _, calls = self.run_cleanup(merged_pull_request=True, **options)
+                self.assertFalse(any(method == "DELETE" for method, _ in calls))
+
     def test_missing_refs_are_idempotent(self):
         self.assertEqual(
             cleanup(lambda *args: None, "owner/repo", "work", "a", "master"),
@@ -77,6 +100,8 @@ class CleanupTest(unittest.TestCase):
 
     def test_bootstrap_requires_default_branch_push(self):
         event = {"ref": "refs/heads/master", "repository": {"default_branch": "master"}}
-        self.assertEqual(len(candidates("push", event, "owner/repo")), 2)
+        bootstrap = candidates("push", event, "owner/repo")
+        self.assertEqual(len(bootstrap), 2)
+        self.assertTrue(all(not merged for _, _, merged in bootstrap))
         event["ref"] = "refs/heads/unmerged"
         self.assertEqual(candidates("push", event, "owner/repo"), [])
