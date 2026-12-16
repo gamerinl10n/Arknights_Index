@@ -32,8 +32,8 @@ COPY = {
             (
                 "Sharing and updates",
                 "Search conditions are saved in the URL; the address can be shared or bookmarked. CN "
-                "advance stories may contain spoilers; the default filter approximates Korean release "
-                "coverage by matching file paths. The moon/sun button changes the theme. A new-deployment "
+                "advance stories may contain spoilers; the default filter uses story paths available in "
+                "the selected dialogue language. The moon/sun button changes the theme. A new-deployment "
                 "notice offers an immediate update or a 30-minute reminder; updating preserves search "
                 "fields in the URL.",
             ),
@@ -148,7 +148,7 @@ COPY = {
             ),
             (
                 "分享与更新",
-                "搜索条件写入地址，可复制链接分享或收藏。国服先行剧情可能剧透，默认范围根据韩文文件路径近似判定。月亮和太阳按钮切换主题。检测到新版会提示更新，也可选择 30 "
+                "搜索条件写入地址，可复制链接分享或收藏。国服先行剧情可能剧透，默认范围根据所选台词语言的文件路径判定。月亮和太阳按钮切换主题。检测到新版会提示更新，也可选择 30 "
                 "分钟后提醒；更新前会将搜索框内容保存在地址中。",
             ),
             (
@@ -226,7 +226,7 @@ COPY = {
             ),
             (
                 "共有と更新",
-                "検索条件はURLに反映され、リンクを共有・保存できます。中国サーバー先行ストーリーにはネタバレが含まれます。初期の公開範囲は韓国語ファイルのパスに基づく近似です。月・太陽ボタンでテーマを変更します。新バージョン通知は今すぐ更新か30分後の再通知を選べます。更新時は検索欄の内容をURLに保存します。",
+                "検索条件はURLに反映され、リンクを共有・保存できます。中国サーバー先行ストーリーにはネタバレが含まれます。初期の公開範囲は選択した言語のファイルパスに基づく近似です。月・太陽ボタンでテーマを変更します。新バージョン通知は今すぐ更新か30分後の再通知を選べます。更新時は検索欄の内容をURLに保存します。",
             ),
             (
                 "検索画面と結果画面",
@@ -468,3 +468,21 @@ for _lang, _text in {
     else:
         COPY[_lang]["help"].append((_title, _text))
         COPY[_lang]["changelog"].insert(0, (_title, _text))
+
+PAGES["changelog"]["sections"].insert(0, {
+    "title": "2026-12-16 · 대사 언어별 검색 범위 수정",
+    "paragraphs": [
+        "한국어 파일이 없어도 선택한 대사 언어의 스토리가 검색됩니다. 인물 자동완성과 호칭·지칭 검색에도 같은 기준을 적용했습니다.",
+        "예를 들어 일본어 화면에서 ‘罗德岛’를 검색하면 일본어 파일이 있는 스토리를 찾습니다. ‘중국 서버 선행 스토리 포함’을 켜면 일본어 파일이 없는 스토리까지 검색합니다.",
+    ],
+})
+
+for _lang, _title, _text in [
+    ("en", "Search by dialogue language",
+     "Search now includes stories available in your selected dialogue language even if they have no Korean file. This also applies to character suggestions and reference searches. For example, searching for 罗德岛 in Japanese finds stories with Japanese files. Turn on “Include CN advance stories” to search beyond those files."),
+    ("zh", "按台词语言确定搜索范围",
+     "只要剧情有所选语言的文件，即使没有韩文文件也能搜到。角色名自动补全和称呼与指称搜索也已同步调整。例如，在日语界面搜索“罗德岛”时，默认检索有日文文件的剧情。开启“包含国服先行剧情”后，还可搜索暂无日文文件的剧情。"),
+    ("ja", "台詞の言語に合わせて検索範囲を修正",
+     "韓国語のファイルがなくても、選択した言語のファイルがあるストーリーを検索できるようになりました。人物名の入力候補や呼称・指示表現の検索にも同じ基準を適用しました。例えば、日本語で「罗德岛」を検索すると、日本語のファイルがあるストーリーが対象になります。中国サーバーの先行ストーリーを含めると、日本語のファイルがないストーリーも検索できます。"),
+]:
+    COPY[_lang]["changelog"].insert(0, ("2026-12-16 · " + _title, _text))

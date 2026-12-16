@@ -107,8 +107,9 @@ class UnifiedSearchTest(unittest.TestCase):
         for lang in ("ko_KR", "zh_CN", "ja_JP", "en_US"):
             with self.subTest(lang=lang):
                 result = self.find(q="synthetic", lang=lang, offset="50").json
-                self.assertEqual(result["total"], 61)
-                self.assertEqual(len(result["items"]), 11)
+                expected = 62 if lang == "zh_CN" else 61
+                self.assertEqual(result["total"], expected)
+                self.assertEqual(len(result["items"]), expected - 50)
                 self.assertTrue(all(row["lang"] == lang for row in result["items"]))
 
     def test_old_snapshot_keeps_foreign_hits_separate(self):

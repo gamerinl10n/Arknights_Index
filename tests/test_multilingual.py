@@ -28,6 +28,11 @@ class MultilingualTest(unittest.TestCase):
                     self.assertEqual(r.status_code,200)
                     self.assertIn(f'<html lang="{ui}">',r.text)
                     self.assertIn('https://tally.so/r/lb2Lxo',r.text)
+                notes=client.get('/changelog?ui='+ui).text
+                first=notes.split('class="document-language" lang="',1)[1].split('</div>',1)[0]
+                self.assertTrue(first.startswith(ui+'"'))
+                self.assertIn("2026-12-16",first)
+                self.assertIn("罗德岛",first)
             for page in ('privacy','terms','license','changelog'):
                 response=client.get('/'+page+'?ui=zh')
                 self.assertIn('class="document-language" lang="ko"',response.text)

@@ -115,14 +115,15 @@ class DeploymentTest(unittest.TestCase):
                 query={'lang':lang,'spoilers':spoilers}
                 self.assertEqual(self.client.get('/api/suggestions',query_string=query).json,mutable.get('/api/suggestions',query_string=query).json)
 
-    def test_precomputed_suggestions_do_not_leak_advance_only_speakers(self):
+    def test_chinese_suggestions_include_chinese_only_speakers(self):
         future=self.root/'cn/gamedata/story/future.txt'
         future.parent.mkdir(parents=True)
         future.write_text('[name="Mon3tr"]fixture future',encoding='utf8')
         with closing(connect(self.source)) as db:ingest(db,self.root,'v2','test/source')
         export_snapshot(self.source,self.snapshot)
         client=create_app(str(self.snapshot),True).test_client()
-        self.assertEqual(client.get('/api/suggestions?lang=zh_CN').json,[])
+        self.assertEqual(client.get('/api/suggestions?lang=zh_CN').json,
+                         client.get('/api/suggestions?lang=zh_CN&spoilers=1').json)
         by_name={row['value']:row for row in client.get('/api/suggestions?lang=zh_CN&spoilers=1').json}
         self.assertEqual(by_name['Mon3tr']['count'],1)
 

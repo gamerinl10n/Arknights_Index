@@ -96,7 +96,7 @@ def search_all(
     clauses, args = [], []
     for corpus in LANGUAGES:
         if references:
-            prepare_references(db, target, corpus, speaker, query, spoilers, story)
+            prepare_references(db, target, corpus, speaker, query, story)
         where = ["s.lang=?", "instr(l.text,?)>0"]
         values = [corpus, query]
         if speaker:
@@ -110,10 +110,11 @@ def search_all(
             names = aliases(target, corpus)
             where.append("(" + " OR ".join("instr(l.text,?)>0" for _ in names) + ")")
             values.extend(names)
-        if not spoilers:
+        if not spoilers and corpus != lang:
             where.append(
-                "EXISTS(SELECT 1 FROM stories kr WHERE kr.lang='ko_KR' AND kr.path=s.path)"
+                "EXISTS(SELECT 1 FROM stories scope WHERE scope.lang=? AND scope.path=s.path)"
             )
+            values.append(lang)
         if story:
             where.append("s.path=?")
             values.append(story)

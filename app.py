@@ -273,13 +273,14 @@ def create_app(
             return render_template(
                 "help.html", title=tr(ui, "help"), page=get_page("help", ui)
             )
-        data = get_page(page, "ko")
-        english = get_page(page, "en")
+        languages = ["ko", "en"]
+        if page == "changelog":
+            languages = [ui] + [lang for lang in languages if lang != ui]
+        documents = [(lang, get_page(page, lang)) for lang in languages]
         return render_template(
             "document.html",
-            title=data["title"] + " · " + english["title"],
-            page=data,
-            english_page=english,
+            title=" · ".join(data["title"] for _, data in documents),
+            documents=documents,
             bilingual_document=True,
         )
 
