@@ -173,10 +173,10 @@ function table() {
 export function initNotebook() {
   if (!$("notebook")) return;
   const keep = $("keep-history");
-  keep.checked = !read("paused").length;
+  keep.checked = read("enabled").length > 0;
   keep.onchange = () => {
-    if (!write("paused", keep.checked ? [] : [{ id: "off" }]))
-      keep.checked = !keep.checked;
+    const value = keep.checked ? [{ id: "history" }] : [];
+    if (!write("enabled", value)) keep.checked = !keep.checked;
   };
   for (const key of ["saved", "recent"]) {
     $("open-" + key).onclick = () => {
@@ -199,7 +199,8 @@ export function initNotebook() {
   const dialog = $("export-lines");
   function prepare() {
     $("copy-confirm").disabled = !languages().length;
-    $("manual-copy").hidden = output.hidden = true;
+    $("manual-copy").hidden = true;
+    output.hidden = true;
     output.value = "";
   }
   dialog.onchange = prepare;
@@ -214,14 +215,15 @@ export function initNotebook() {
       dialog.close();
       $("copy-feedback").textContent = t("done_copy");
     } catch {
-      $("manual-copy").hidden = output.hidden = false;
+      $("manual-copy").hidden = false;
+      output.hidden = false;
       output.value = text;
       output.focus();
       output.select();
     }
   };
   window.addEventListener("storage", () => {
-    keep.checked = !read("paused").length;
+    keep.checked = read("enabled").length > 0;
     refreshNotebook();
     if ($("notebook").open) renderList();
   });

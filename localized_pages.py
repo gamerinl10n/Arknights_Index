@@ -74,7 +74,7 @@ COPY = {
                 "parameters and may appear in hosting logs or shared links. The app creates no accounts "
                 "or search-history database. Google Analytics measures visits and usage and may process page addresses, browser/device information and analytics cookies. Default page and referrer addresses omit search parameters; search terms and character inputs are not sent as custom events. Google signals and advertising personalization in Analytics are disabled. Theme "
                 "preference is stored in localStorage; update reminders use sessionStorage. No "
-                "application cookies are set.",
+                "application cookies are set. Favorites store up to 100 lines with sources and search parameters locally. Recent searches are off by default. Enable them to retain your last 20 searches. You can delete entries in either list.",
             ),
             (
                 'Advertising',
@@ -174,7 +174,7 @@ COPY = {
             (
                 "请求与存储",
                 "角色名、词句、语言和先行剧情选项以 URL 参数发送至服务器，可能出现在托管日志或分享链接中。本应用不建立账号或搜索历史数据库，使用 Google Analytics 统计访问和使用情况，Google 可能处理页面地址、浏览器及设备信息和分析 Cookie。默认页面及来源地址不含搜索参数，不将搜索词和角色输入作为自定义事件发送，不启用 Analytics 的 Google 信号和广告个性化。主题存于 "
-                "localStorage，更新提醒存于 sessionStorage，不设置应用 Cookie。",
+                "localStorage，更新提醒存于 sessionStorage，不设置应用 Cookie。收藏最多在本机保存100条台词及其出处和搜索条件。搜索历史默认关闭，开启后保存最近20条搜索。可在各列表中删除记录。",
             ),
             (
                 '广告',
@@ -248,7 +248,7 @@ COPY = {
         "privacy": [
             (
                 "リクエストと保存",
-                "人物名・語句・言語・先行ストーリー設定はURLパラメータとしてサーバーに送信され、ホスティングのログや共有リンクに含まれる場合があります。アカウントや検索履歴DBは作成しません。Google Analyticsで訪問・利用状況を測定し、ページURL・ブラウザーや端末情報・分析CookieなどがGoogleで処理される場合があります。初期ページと参照URLから検索パラメーターを除き、検索語句や人物入力値を独自イベントでは送信しません。AnalyticsのGoogleシグナルと広告のパーソナライズは無効です。テーマはlocalStorage、更新の再通知はsessionStorageに保存します。アプリ独自のCookieは設定しません。",
+                "人物名・語句・言語・先行ストーリー設定はURLパラメータとしてサーバーに送信され、ホスティングのログや共有リンクに含まれる場合があります。アカウントや検索履歴DBは作成しません。Google Analyticsで訪問・利用状況を測定し、ページURL・ブラウザーや端末情報・分析CookieなどがGoogleで処理される場合があります。初期ページと参照URLから検索パラメーターを除き、検索語句や人物入力値を独自イベントでは送信しません。AnalyticsのGoogleシグナルと広告のパーソナライズは無効です。テーマはlocalStorage、更新の再通知はsessionStorageに保存します。アプリ独自のCookieは設定しません。お気に入りは台詞と出典、検索条件を最大100件このブラウザに保存します。検索履歴は初期設定ではオフで、有効にすると直近20件を保存します。各リストで削除できます。",
             ),
             (
                 '広告',

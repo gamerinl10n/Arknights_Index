@@ -13,6 +13,9 @@ test.beforeEach(async ({page}) => {
   await page.route('**/api/suggestions?*', r => r.fulfill({json:[]}));
   await page.route('**/api/search?*', r => r.fulfill({json:{total:2,items}}));
   await page.goto('/?ui=en');
+  await page.locator('#open-recent').click();
+  await page.locator('#keep-history').check();
+  await page.locator('#notebook [data-close-dialog]').click();
   await page.locator('#query').fill('Synthetic');
   await page.locator('#submit-search').click();
   await expect(page.locator('.result-card .line-select')).toHaveCount(2);
@@ -25,6 +28,8 @@ test('copy two selected translations as TSV without source columns', async ({pag
   const dialog = page.locator('#export-lines');
   await dialog.locator('input[value="zh_CN"]').check();
   await dialog.locator('input[value="en_US"]').check();
+  await dialog.locator('input[value="ko_KR"]').uncheck();
+  await dialog.locator('input[value="ja_JP"]').uncheck();
   await dialog.locator('#include-source').uncheck();
   await dialog.locator('#copy-confirm').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('测试2');
@@ -32,6 +37,7 @@ test('copy two selected translations as TSV without source columns', async ({pag
   expect(text).not.toContain('fixture-');
   for (const i of [1, 2]) {
     const row = text.split(/\r?\n/).find(line => line.includes('Synthetic ' + i));
+    expect(row.split('\t')).toHaveLength(3);
     expect(row.split('\t')).toContain('测试' + i);
   }
 });
