@@ -195,3 +195,11 @@ for lang, values in {
     "ja": ("ローカル音声を開く", "この台詞と照合するファイルを選択してください。ファイルはブラウザー内で開きます。", "照合するファイル", "音声を閉じる", "ローカル音声を再生", "対応する音声ファイルを選択してください。", "このファイルを再生できません。"),
 }.items():
     STRINGS[lang].update(zip(("voice_local_open", "voice_local_privacy", "voice_local_select", "voice_local_clear", "voice_local_player", "voice_local_invalid", "voice_local_error"), values, strict=True))
+
+for lang, values in {
+    "ko": ["즐겨찾기","검색 기록","대사 선택","불러온 대사 전체 선택","비교표 복사","출처 포함","복사","비교표를 복사했어요.","선택된 표를 직접 복사하세요.","이 브라우저에만 저장됩니다.","저장된 항목이 없습니다.","삭제","전체 삭제","이 목록을 모두 삭제할까요?","최근 검색 20개 저장","브라우저 저장 공간을 확인하세요.","같은 조건으로 검색","즐겨찾기 100개가 찼어요. 항목을 삭제해 주세요."],
+    "zh": ["收藏","搜索历史","选择台词","全选已加载的台词","复制对照表","包含出处","复制","对照表已复制。","请手动复制选中的表格。","仅保存在此浏览器中。","暂无记录。","删除","全部删除","确定清空此列表吗？","保存最近20条搜索","请检查浏览器存储空间。","重新搜索","收藏已满100条，请先删除部分内容。"],
+    "ja": ["お気に入り","検索履歴","台詞を選択","読み込み済みの台詞をすべて選択","対照表をコピー","出典を含める","コピー","対照表をコピーしました。","選択した表を手動でコピーしてください。","このブラウザにのみ保存されます。","保存された項目はありません。","削除","すべて削除","このリストを空にしますか？","直近20件の検索を保存","ブラウザの保存領域を確認してください。","再検索","上限の100件に達しました。項目を削除してください。"],
+    "en": ["Favorites","Recent searches","Select line","Select loaded lines","Copy comparison","Include sources","Copy","Comparison copied.","Copy the selected table manually.","Saved in this browser only.","No entries yet.","Remove","Clear all","Clear this list?","Save last 20 searches","Check browser storage.","Repeat search","100 favorites saved. Remove one to make space."],
+}.items():
+    STRINGS[lang].update(zip(["saved","recent","pick_line","all_lines","copy_lines","with_source","copy_now","done_copy","manual_copy","local_only","empty_book","remove_entry","clear_entries","confirm_clear","keep_history","storage_error","repeat_search","save_full"], values, strict=True))

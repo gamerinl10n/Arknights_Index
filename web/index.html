@@ -17,10 +17,18 @@
 <p id="mention-hint" hidden>{{ t('mention_hint') }}</p>
 <label class="check spoiler-toggle"><input type="checkbox" id="spoilers"> {{ t('spoilers') }}</label></div>
 </form>
+<div class="book-actions">
+<button id="open-saved">☆ {{ t('saved') }}</button>
+<button id="open-recent">{{ t('recent') }}</button>
+</div>
 </section>
 <section class="results-panel" id="results-panel" aria-labelledby="results-title" {% if initial_view=='home' %}hidden{% endif %}>
 <div class="results-heading"><h2 id="results-title" tabindex="-1">{{ t('results') }}</h2><div class="result-tools"><span id="result-count"></span></div></div>
 <div id="translation-languages" class="segmented translation-switch result-languages" role="group" aria-label="{{ t('translation_language') }}">{% for code,label in corpus_languages.items() %}<button type="button" data-translation-lang="{{ code }}" lang="{{ code|replace('_','-') }}" aria-pressed="false">{{ label }}</button>{% endfor %}</div>
+<div id="selection-bar" class="book-actions" hidden>
+<label><input type="checkbox" id="all-lines"> {{ t('all_lines') }}</label>
+<button id="copy-lines" disabled>{{ t('copy_lines') }} · <span id="selection-count">0</span></button>
+<span id="copy-feedback" role="status"></span></div>
 <p id="notice" role="status" aria-live="polite"></p>
 <div id="empty-state" class="empty-state" hidden><h3></h3><p></p><button type="button" id="relax-interlocutor" hidden>{{ t('relax_interlocutor') }}</button></div>
 <div id="results" aria-busy="false"></div>
@@ -28,5 +36,15 @@
 <button id="more" hidden>{{ t('more') }}</button>
 </section>
 </div>
+<dialog id="notebook" class="modal notebook-modal" aria-labelledby="notebook-title">
+<div class="modal-heading"><h2 id="notebook-title">{{ t('saved') }}</h2><button type="button" class="btn-icon modal-close" data-close-dialog aria-label="{{ t('close') }}">×</button></div>
+<div class="modal-content"><small>{{ t('local_only') }}</small>
+<div class="book-actions"><label id="history-setting"><input id="keep-history" type="checkbox"> {{ t('keep_history') }}</label><button id="clear-entries">{{ t('clear_entries') }}</button></div>
+<div id="book-list"></div></div></dialog>
+<dialog id="export-lines" class="modal notebook-modal" aria-labelledby="export-lines-title">
+<div class="modal-heading"><h2 id="export-lines-title">{{ t('copy_lines') }}</h2><button type="button" class="btn-icon modal-close" data-close-dialog aria-label="{{ t('close') }}">×</button></div>
+<div class="modal-content"><div id="export-languages" class="book-actions">{% for code in ['zh_CN','ko_KR','ja_JP','en_US'] %}<label><input type="checkbox" value="{{ code }}" checked> {{ corpus_languages[code] }}</label>{% endfor %}</div>
+<div class="book-actions"><label><input type="checkbox" id="include-source" checked> {{ t('with_source') }}</label><button id="copy-confirm">{{ t('copy_now') }}</button></div>
+<p id="manual-copy" hidden>{{ t('manual_copy') }}</p><textarea id="copy-output" readonly hidden aria-label="{{ t('copy_lines') }}"></textarea></div></dialog>
 {% endblock %}
 {% block scripts %}<script nonce="{{ csp_nonce }}" src="{{ asset('app.js') }}" type="module"></script>{% endblock %}

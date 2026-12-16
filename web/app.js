@@ -1,3 +1,8 @@
+import {
+  initNotebook,
+  refreshNotebook,
+  rememberSearch,
+} from "./ui/notebook.mjs";
 import { $, t, reducedMotion } from "./ui/dom.mjs";
 import { api } from "./ui/api.mjs";
 import { bindSearchReset } from "./ui/search-reset.mjs";
@@ -18,6 +23,7 @@ const setView = createNavigation($("search-experience"));
 const comparisonControl = createComparisonControl();
 const autocomplete = createAutocomplete();
 const resultState = createResultState();
+initNotebook();
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 function rememberResults() {
   resultState.save(renderedKey, { offset, search: last });
@@ -79,6 +85,7 @@ bindSearchReset({
     last = null;
     renderedKey = null;
     $("results").replaceChildren();
+    refreshNotebook();
     $("result-count").textContent = "";
     $("notice").textContent = "";
     $("empty-state").hidden = true;
@@ -103,6 +110,7 @@ async function run(append = false) {
   $("results").setAttribute("aria-busy", "true");
   if (!append) {
     $("results").replaceChildren();
+    refreshNotebook();
     $("more").hidden = true;
     $("result-count").textContent = "";
     $("empty-state").hidden = true;
@@ -126,6 +134,8 @@ async function run(append = false) {
       targetNames: data.highlights || {},
     });
     // The comparison observer applies visibility only to newly attached rows.
+    refreshNotebook();
+    if (!append) rememberSearch(search);
     offset += data.items.length;
     renderedKey = searchIdentity(search);
     $("more").hidden = offset >= data.total;
@@ -298,6 +308,7 @@ function restore(initial = false) {
     const saved = resultState.restore(key);
     if (saved) {
       stopSearch();
+      refreshNotebook();
       offset = saved.offset;
       last = search;
       renderedKey = key;
