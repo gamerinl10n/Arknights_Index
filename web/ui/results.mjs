@@ -1,3 +1,4 @@
+import { lineTools } from "./notebook.mjs";
 import { $, t, el, isChoiceRow, speakerLabel } from "./dom.mjs";
 import { api } from "./api.mjs";
 import { portrait } from "./portraits.mjs";
@@ -141,6 +142,7 @@ function renderCard(group, needle, index, options) {
       (referenceTerms[ref.lang] ||= []).push(...ref.expressions);
     const heading = el("div", "", "card-heading");
     heading.append(portrait(row), el("h2", speakerLabel(row)), infoButton(row));
+    lineTools(heading, row, options);
     card.append(
       heading,
       row.variants
