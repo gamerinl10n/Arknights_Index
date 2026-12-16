@@ -59,3 +59,37 @@ test('saved lines and recent searches persist independently across navigation', 
   await expect(page.locator('#query')).toHaveValue('Synthetic');
   await expect(save).toHaveAttribute('aria-pressed','false');
 });
+
+test('favorite restores comparison languages and selection fits narrow screens', async ({page}) => {
+  const chinese = page.locator('[data-translation-lang="zh_CN"]');
+  await chinese.click();
+  await expect(chinese).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.line-save').first().click();
+  await page.locator('#all-lines').check();
+  await expect(page.locator('#selection-count')).toHaveText('2');
+  await page.locator('.line-select').first().uncheck();
+  await expect(page.locator('#selection-count')).toHaveText('1');
+  await expect(page.locator('#all-lines')).toHaveJSProperty('indeterminate', true);
+  for (const selector of ['#selection-bar', '.card-heading', '.search-panel']) {
+    const overflow = await page.locator(selector).first().evaluate(node => node.scrollWidth - node.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  }
+  await page.locator('#open-saved').click();
+  await page.locator('.repeat-search').click();
+  await expect(chinese).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('distinguishes keyword and speaker history and supports manual copy', async ({page}) => {
+  await page.locator('.line-select').first().check();
+  await page.locator('#copy-lines').click();
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}));
+  await page.locator('#copy-confirm').click();
+  await expect(page.locator('#copy-output')).toHaveValue(/fixture-1.txt/);
+  await page.locator('#export-lines [data-close-dialog]').click();
+  await page.goto('/search?ui=en&speaker=Synthetic');
+  await expect(page.locator('.line-select')).toHaveCount(2);
+  await page.locator('#open-recent').click();
+  const links = page.locator('.recent-search');
+  await expect(links).toHaveCount(2);
+  expect(new Set(await links.allTextContents()).size).toBe(2);
+});

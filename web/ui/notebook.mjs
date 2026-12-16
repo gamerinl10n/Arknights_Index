@@ -1,7 +1,9 @@
 import { $, el, t, speakerLabel } from "./dom.mjs";
 import { openDialog } from "./dialogs.mjs";
-import { searchIdentity } from "./form-state.mjs";
+import { readForm, searchIdentity } from "./form-state.mjs";
 
+const historyLimit = 20;
+const favoriteLimit = 100;
 const prefix = "ark-index:v1:";
 const rows = new WeakMap();
 let active = "saved";
@@ -27,12 +29,20 @@ function write(key, data) {
 
 function record(search) {
   const { speaker, target, q, interlocutor, lang } = search;
-  const parts = [speaker, target, interlocutor, q].filter(Boolean);
+  const labels = [lang.slice(0, 2).toUpperCase()];
+  if (speaker) labels.push(t("speaker") + " · " + speaker);
+  if (target) labels.push(t("target") + " · " + target);
+  if (search.mention_mode === "reference_candidates")
+    labels.push(t("reference_mode"));
+  if (search.mention_mode === "third_party_candidate")
+    labels.push(t("third_party"), interlocutor);
+  if (q) labels.push("“" + q + "”");
+  if (search.spoilers === "1") labels.push(t("spoilers"));
   const params = new URLSearchParams({ ...search, ui: window.ASI.ui });
   params.delete("targetNames");
   return {
     id: searchIdentity(search),
-    label: lang.slice(0, 2).toUpperCase() + " · " + parts.join(" → "),
+    label: labels.filter(Boolean).join(" · "),
     params: params.toString(),
   };
 }
@@ -41,7 +51,7 @@ export function rememberSearch(search) {
   if (!$("keep-history")?.checked) return;
   const item = record(search);
   const others = read("recent").filter((entry) => entry.id !== item.id);
-  write("recent", [item, ...others.slice(0, 19)]);
+  write("recent", [item, ...others.slice(0, historyLimit - 1)]);
 }
 
 function boxes() {
@@ -53,8 +63,9 @@ function selected() {
 }
 
 function updateCount() {
-  const total = boxes().length;
-  const count = selected().length;
+  const loaded = boxes();
+  const total = loaded.length;
+  const count = loaded.filter((box) => box.checked).length;
   $("selection-bar").hidden = !total;
   $("all-lines").checked = count > 0 && count === total;
   $("all-lines").indeterminate = count > 0 && count < total;
@@ -78,24 +89,25 @@ export function lineTools(heading, row, search) {
   if (!$("selection-bar")) return;
   const box = el("input", "", "line-select");
   box.type = "checkbox";
-  box.setAttribute("aria-label", t("pick_line") + " · " + speakerLabel(row));
+  const label = speakerLabel(row) + " · " + row.text.slice(0, 36);
+  box.setAttribute("aria-label", t("pick_line") + " · " + label);
   box.onchange = updateCount;
   rows.set(box, row);
   const save = el("button", "☆", "line-save");
   const id = JSON.stringify([row.lang, row.path, row.ordinal, row.revision]);
   save.dataset.key = id;
   save.title = t("saved");
-  save.setAttribute("aria-label", t("saved") + " · " + speakerLabel(row));
+  save.setAttribute("aria-label", t("saved") + " · " + label);
   save.onclick = () => {
     const saved = read("saved");
     const next = saved.filter((item) => item.id !== id);
     if (saved.length === next.length) {
-      if (next.length >= 100) return window.alert(t("save_full"));
+      if (next.length >= favoriteLimit) return window.alert(t("save_full"));
       next.unshift({
         id,
         label: speakerLabel(row) + " · " + row.text,
         source: provenance(row).join(" · "),
-        params: record(search).params,
+        params: record({ ...search, show: readForm().show }).params,
       });
     }
     if (write("saved", next)) refreshNotebook();
@@ -195,6 +207,16 @@ export function initNotebook() {
     for (const box of boxes()) box.checked = event.target.checked;
     updateCount();
   };
+  initExport();
+  window.addEventListener("storage", (event) => {
+    if (event.key && !event.key.startsWith(prefix)) return;
+    keep.checked = read("enabled").length > 0;
+    refreshNotebook();
+    if ($("notebook").open) renderList();
+  });
+}
+
+function initExport() {
   const output = $("copy-output");
   const dialog = $("export-lines");
   function prepare() {
@@ -222,9 +244,4 @@ export function initNotebook() {
       output.select();
     }
   };
-  window.addEventListener("storage", () => {
-    keep.checked = read("enabled").length > 0;
-    refreshNotebook();
-    if ($("notebook").open) renderList();
-  });
 }
