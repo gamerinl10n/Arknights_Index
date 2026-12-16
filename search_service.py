@@ -47,15 +47,15 @@ class SearchService:
                 counts = dict(
                     db.execute(
                         "SELECT speaker,count FROM suggestion_counts WHERE lang=? AND spoilers=?",
-                        (lang, int(spoilers)),
+                        (lang, 1),
                     )
                 )
             else:
                 # Compatibility with older snapshots and mutable local archives.
                 counts = dict(
                     db.execute(
-                        "SELECT l.speaker,count(*) FROM lines l JOIN stories s ON s.id=l.story WHERE s.lang=? AND l.speaker!='' AND (? OR EXISTS(SELECT 1 FROM stories kr WHERE kr.lang='ko_KR' AND kr.path=s.path)) GROUP BY l.speaker",
-                        (lang, spoilers),
+                        "SELECT l.speaker,count(*) FROM lines l JOIN stories s ON s.id=l.story WHERE s.lang=? AND l.speaker!='' GROUP BY l.speaker",
+                        (lang,),
                     )
                 )
         result = {

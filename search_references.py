@@ -37,9 +37,7 @@ def expressions(text, names, lang, query=""):
     return list(dict.fromkeys(terms))
 
 
-def prepare_references(
-    db, target, lang, speaker="", query="", spoilers=False, story=""
-):
+def prepare_references(db, target, lang, speaker="", query="", story=""):
     """Connection-local hit index, filtered before counts and pagination.
 
     Keep one strongest/nearest anchor per line. Iterating anchors avoids scanning
@@ -54,10 +52,6 @@ def prepare_references(
     speakers = set(aliases(speaker, lang)) if speaker else None
     clauses = ["s.lang=?"]
     args = [lang]
-    if not spoilers:
-        clauses.append(
-            "EXISTS(SELECT 1 FROM stories kr WHERE kr.lang='ko_KR' AND kr.path=s.path)"
-        )
     if story:
         clauses.append("s.path=?")
         args.append(story)
@@ -174,7 +168,7 @@ def prepare_references(
                 ),
             )
 
-    documented_references(db, target, lang, speakers, query, spoilers, story)
+    documented_references(db, target, lang, speakers, query, story)
 
 
 @lru_cache(maxsize=1)
@@ -187,7 +181,7 @@ def reference_links():
     return document["links"]
 
 
-def documented_references(db, target, lang, speakers, query, spoilers, story):
+def documented_references(db, target, lang, speakers, query, story):
     """Reuse source-checked occurrence links only while their provenance matches.
 
     These are editorial occurrence-level links, never global character aliases.
@@ -206,13 +200,6 @@ def documented_references(db, target, lang, speakers, query, spoilers, story):
             (lang, link["path"], link["revision"], link["source"]),
         ).fetchone()
         if not metadata:
-            continue
-        if (
-            not spoilers
-            and not db.execute(
-                "SELECT 1 FROM stories WHERE lang='ko_KR' AND path=?", (link["path"],)
-            ).fetchone()
-        ):
             continue
         row = db.execute(
             "SELECT * FROM lines WHERE story=? AND ordinal=? AND hash=?",

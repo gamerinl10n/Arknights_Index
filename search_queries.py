@@ -25,7 +25,7 @@ def search(
     validate_mentions(speaker, target, mention_mode, interlocutor)
     references = mention_mode == "reference_candidates"
     if references:
-        prepare_references(db, target, lang, speaker, query, spoilers, story)
+        prepare_references(db, target, lang, speaker, query, story)
     clauses = ["s.lang=?"]
     if references:
         clauses.append("l.id IN (SELECT id FROM reference_hits WHERE lang=?)")
@@ -37,10 +37,6 @@ def search(
     if query:
         clauses.append("instr(l.text,?)>0")
         args.append(query)
-    if not spoilers:
-        clauses.append(
-            "EXISTS(SELECT 1 FROM stories kr WHERE kr.lang='ko_KR' AND kr.path=s.path)"
-        )
     if target and not references:
         names = aliases(target, lang)
         clauses.append("(" + " OR ".join("instr(l.text,?)>0" for _ in names) + ")")

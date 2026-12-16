@@ -109,6 +109,20 @@ class ReferenceTest(unittest.TestCase):
         self.assertEqual(result["total"], 1)
         self.assertEqual(result["items"][0]["path"], "near")
 
+    def test_foreign_keyword_uses_display_language_paths(self):
+        languages = ("ko_KR", "ja_JP", "en_US", "zh_CN")
+        for lang in languages:
+            self.story(lang, [(1, "A", "needle", "main")], "zh_CN")
+            if lang != "zh_CN":
+                self.story(lang, [(1, "A", "translation", "main")], lang)
+        for lang in languages:
+            with self.subTest(lang=lang):
+                result = search_all(self.db, query="needle", lang=lang)
+                paths = {row["path"] for row in result["items"]}
+                self.assertEqual(paths, set(languages) if lang == "zh_CN" else {lang})
+                expanded = search_all(self.db, query="needle", lang=lang, spoilers=True)
+                self.assertEqual(expanded["total"], 4)
+
     def test_four_languages_and_latin_name_boundaries(self):
         for lang, name, phrase in [
             ("ko_KR", "아미야", "저 녀석"),
@@ -117,7 +131,7 @@ class ReferenceTest(unittest.TestCase):
             ("en_US", "Amiya", "that girl"),
         ]:
             self.story(
-                "fixture",
+                lang + "-fixture",
                 [(1, name, "fixture", "main"), (2, "A", phrase, "main")],
                 lang,
             )

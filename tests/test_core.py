@@ -43,7 +43,7 @@ class CoreTest(unittest.TestCase):
     def test_spoiler_filter(self):
         p=self.root/'cn/gamedata/story/future.txt';p.parent.mkdir(parents=True);p.write_text('[name="甲"]你好',encoding='utf8')
         ingest(self.db,self.root,'v2','test/source')
-        self.assertEqual(search(self.db,lang='zh_CN')['total'],0)
+        self.assertEqual(search(self.db,lang='zh_CN')['total'],1)
         self.assertEqual(search(self.db,lang='zh_CN',spoilers=True)['total'],1)
     def test_branch_kept(self):
         rows=list(parse(self.path.read_text()));self.assertNotEqual(rows[0][3],rows[1][3])

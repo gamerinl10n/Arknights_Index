@@ -24,9 +24,7 @@ def build_suggestion_counts(db):
     SELECT s.lang,1,l.speaker,count(*) FROM lines l JOIN stories s ON s.id=l.story
     WHERE l.speaker!='' GROUP BY s.lang,l.speaker;
     INSERT INTO suggestion_counts
-    SELECT s.lang,0,l.speaker,count(*) FROM lines l JOIN stories s ON s.id=l.story
-    WHERE l.speaker!='' AND EXISTS(SELECT 1 FROM stories kr WHERE kr.lang='ko_KR' AND kr.path=s.path)
-    GROUP BY s.lang,l.speaker;
+    SELECT lang,0,speaker,count FROM suggestion_counts WHERE spoilers=1;
     ANALYZE;
     """
     )

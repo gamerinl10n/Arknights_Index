@@ -72,7 +72,7 @@ class TranslationAlignmentTest(unittest.TestCase):
             self.assertEqual(rows[path]["comparison"]["status"], "unverified")
             self.assertEqual(rows[path]["comparison"]["items"], [])
         self.assertEqual(rows["missing.txt"]["comparison"]["status"], "unavailable")
-        self.assertNotIn("missing.txt", {r["path"] for r in self.query().json["items"]})
+        self.assertIn("missing.txt", {r["path"] for r in self.query().json["items"]})
 
     def test_context_compares_only_on_request_and_preserves_provenance(self):
         params = dict(story="zh_CN:matched.txt", ordinal=0, radius=3)

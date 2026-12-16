@@ -32,8 +32,8 @@ COPY = {
             (
                 "Sharing and updates",
                 "Search conditions are saved in the URL; the address can be shared or bookmarked. CN "
-                "advance stories may contain spoilers; the default filter approximates Korean release "
-                "coverage by matching file paths. The moon/sun button changes the theme. A new-deployment "
+                "advance stories may contain spoilers; the default filter uses story paths available in "
+                "the selected dialogue language. The moon/sun button changes the theme. A new-deployment "
                 "notice offers an immediate update or a 30-minute reminder; updating preserves search "
                 "fields in the URL.",
             ),
@@ -148,7 +148,7 @@ COPY = {
             ),
             (
                 "分享与更新",
-                "搜索条件写入地址，可复制链接分享或收藏。国服先行剧情可能剧透，默认范围根据韩文文件路径近似判定。月亮和太阳按钮切换主题。检测到新版会提示更新，也可选择 30 "
+                "搜索条件写入地址，可复制链接分享或收藏。国服先行剧情可能剧透，默认范围根据所选台词语言的文件路径判定。月亮和太阳按钮切换主题。检测到新版会提示更新，也可选择 30 "
                 "分钟后提醒；更新前会将搜索框内容保存在地址中。",
             ),
             (
@@ -226,7 +226,7 @@ COPY = {
             ),
             (
                 "共有と更新",
-                "検索条件はURLに反映され、リンクを共有・保存できます。中国サーバー先行ストーリーにはネタバレが含まれます。初期の公開範囲は韓国語ファイルのパスに基づく近似です。月・太陽ボタンでテーマを変更します。新バージョン通知は今すぐ更新か30分後の再通知を選べます。更新時は検索欄の内容をURLに保存します。",
+                "検索条件はURLに反映され、リンクを共有・保存できます。中国サーバー先行ストーリーにはネタバレが含まれます。初期の公開範囲は選択した言語のファイルパスに基づく近似です。月・太陽ボタンでテーマを変更します。新バージョン通知は今すぐ更新か30分後の再通知を選べます。更新時は検索欄の内容をURLに保存します。",
             ),
             (
                 "検索画面と結果画面",
